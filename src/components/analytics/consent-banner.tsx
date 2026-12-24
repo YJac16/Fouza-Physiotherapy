@@ -13,6 +13,14 @@ import {
 
 import { notifyAnalyticsConsentChanged } from "./google-analytics";
 
+function broadcastConsentVisibility(open: boolean) {
+  if (typeof document === "undefined") return;
+  document.body.dataset.consentBanner = open ? "open" : "closed";
+  window.dispatchEvent(
+    new CustomEvent("fouza:consent-banner", { detail: { open } }),
+  );
+}
+
 export function AnalyticsConsentBanner() {
   const [visible, setVisible] = useState(false);
 
@@ -20,6 +28,8 @@ export function AnalyticsConsentBanner() {
     if (!isGaConfigured()) return;
     if (readAnalyticsConsent()) return;
     setVisible(true);
+    broadcastConsentVisibility(true);
+    return () => broadcastConsentVisibility(false);
   }, []);
 
   if (!visible) return null;
@@ -28,10 +38,15 @@ export function AnalyticsConsentBanner() {
     writeAnalyticsConsent(value);
     notifyAnalyticsConsentChanged();
     setVisible(false);
+    broadcastConsentVisibility(false);
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-background/95 p-4 shadow-soft-lg backdrop-blur">
+    <div
+      role="region"
+      aria-label="Cookie consent"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-background/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-soft-lg backdrop-blur"
+    >
       <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           We use optional Google Analytics cookies to understand anonymous website use. No
@@ -42,10 +57,19 @@ export function AnalyticsConsentBanner() {
           .
         </p>
         <div className="flex shrink-0 gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => choose("denied")}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-[44px]"
+            onClick={() => choose("denied")}
+          >
             Decline
           </Button>
-          <Button type="button" size="sm" onClick={() => choose("granted")}>
+          <Button
+            type="button"
+            className="min-h-[44px]"
+            onClick={() => choose("granted")}
+          >
             Accept
           </Button>
         </div>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Profile – mockup</title>
+<link rel="stylesheet" href="../assets/hub.css">
+<script src="../assets/hub.js"></script>
+</head>
+<body class="brand-fouza ">
+<div class="app">
+<div class="mock"><span>MOCKUP · after · Fouza patient portal</span><span class="ex">Example data</span></div>
+<aside class="side" aria-label="Patient portal navigation">
+  <div class="sb"><span class="logo img-fouza-physiotherapy-logo-wordmark" role="img" aria-label="Fouza Physiotherapy"></span><div class="brandname"><small style="display:block">Patient portal</small></div></div>
+  <nav aria-label="Patient portal"><a href="fouza-patient-home.html"><i data-ico="home"></i><span>Home</span></a><a href="fouza-patient-appointments.html"><i data-ico="cal"></i><span>Appointments</span></a><a href="fouza-patient-programmes.html"><i data-ico="dumb"></i><span>Programmes</span></a><a href="#"><i data-ico="receipt"></i><span>Invoices</span></a><a href="fouza-patient-documents.html"><i data-ico="file"></i><span>Documents</span></a><div class="grp">Account</div><a href="#"><i data-ico="shield"></i><span>Informed consent</span></a><a href="#"><i data-ico="bell"></i><span>Notifications</span></a><a href="fouza-patient-profile.html"><i data-ico="user"></i><span>Profile</span></a></nav>
+  <div class="su"><span class="avatar" aria-hidden="true">EP</span><div><b>Example Patient</b>Example account</div><a class="iconbtn" href="#" aria-label="Sign out" style="border:0"><i data-ico="out"></i></a></div>
+</aside>
+<div class="desk-top"><span class="host"><i data-ico="shield"></i> <span data-host="fouzaPortal"></span></span><div class="spacer"></div>
+  <a class="iconbtn" href="#" aria-label="Notifications"><i data-ico="bell"></i><span class="dot"></span></a><span class="who">Example Patient</span></div>
+<header class="top">
+  <a class="iconbtn" href="#" aria-label="Back" style="display:none"><i data-ico="back"></i></a>
+  <span class="logo img-fouza-physiotherapy-logo-wordmark" role="img" aria-label="Fouza Physiotherapy"></span>
+  <div class="spacer"></div>
+  <a class="iconbtn" href="#" aria-label="Notifications"><i data-ico="bell"></i><span class="dot"></span></a>
+  <a class="avatar" href="#" aria-label="Profile: Example Patient">EP</a>
+</header>
+<main id="main">
+<div class="skel" aria-hidden="true" aria-busy="true"></div>
+<div class="real page">
+
+<div class="hello"><h1>Profile</h1><p>Your details and account.</p></div>
+<div class="card" style="display:flex;align-items:center;gap:14px"><span class="avatar" style="width:56px;height:56px" aria-hidden="true">EP</span><div><b style="color:var(--ink);font-size:17px">Example Patient</b><div class="small muted">you@example.com</div></div></div>
+<div class="card" style="margin-top:12px"><h2 style="font-size:17px;margin-bottom:10px">Patient details</h2><dl class="kv">
+  <dt>Legal name</dt><dd>Example Patient</dd><dt>Date of birth</dt><dd>Example date</dd><dt>Medical aid</dt><dd>Example scheme</dd>
+  <dt>Medical aid number</dt><dd>Example number</dd><dt>Invoice email</dt><dd>you@example.com</dd><dt>Account holder</dt><dd>Example Patient</dd>
+</dl><a class="btn" href="#" style="margin-top:14px"><i data-ico="edit"></i> Request a change</a></div>
+<ul class="list" style="margin-top:12px">
+  <li><a class="row" href="#"><span class="ri"><i data-ico="bell"></i></span><span class="rt"><b>Notifications</b><span>Appointment and invoice updates</span></span><span class="chev"><i data-ico="chev"></i></span></a></li>
+  <li><a class="row" href="#"><span class="ri"><i data-ico="users"></i></span><span class="rt"><b>Family members</b><span>Switch between linked patients</span></span><span class="chev"><i data-ico="chev"></i></span></a></li>
+  <li><a class="row" href="#"><span class="ri"><i data-ico="down"></i></span><span class="rt"><b>Add to Home Screen</b><span>Install the patient portal as an app</span></span><span class="chev"><i data-ico="chev"></i></span></a></li>
+  <li><button class="row" type="button"><span class="ri"><i data-ico="out"></i></span><span class="rt"><b>Sign out</b></span></button></li>
+</ul>
+
+</div>
+</main>
+<nav class="tabbar" aria-label="Patient portal tabs"><a class="tab" href="fouza-patient-home.html"><span class="ind"></span><i data-ico="home"></i><span>Home</span></a><a class="tab" href="fouza-patient-appointments.html"><span class="ind"></span><i data-ico="cal"></i><span>Visits</span></a><a class="tab" href="fouza-patient-programmes.html"><span class="ind"></span><i data-ico="dumb"></i><span>Exercises</span></a><a class="tab" href="fouza-patient-documents.html"><span class="ind"></span><i data-ico="file"></i><span>Documents</span></a><button class="tab is-active" type="button" data-open-sheet aria-expanded="false" aria-controls="more-sheet"><span class="ind"></span><i data-ico="more"></i><span>More</span></button></nav>
+</div>
+<div class="scrim" data-close-sheet></div>
+<div class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh"><h2 id="more-title">More</h2><button class="iconbtn" type="button" data-close-sheet aria-label="Close menu"><i data-ico="x"></i></button></div>
+  <a class="mi" href="#"><i data-ico="receipt"></i><span>Invoices</span></a><div class="grp">Account</div><a class="mi" href="#"><i data-ico="shield"></i><span>Informed consent</span></a><a class="mi" href="#"><i data-ico="bell"></i><span>Notifications</span></a><a class="mi" href="fouza-patient-profile.html"><i data-ico="user"></i><span>Profile</span></a><hr><button class="mi" type="button"><i data-ico="out"></i><span>Sign out</span></button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" data-msg="Saved"><i data-ico="check"></i><span class="tm"></span></div>
+</body>
+</html>

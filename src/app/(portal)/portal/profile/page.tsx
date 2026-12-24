@@ -1,3 +1,5 @@
+import { FouzaAddToHomeScreenCard } from "@/components/hub/fouza-install-banner";
+import { FOUZA_APP_NAMES } from "@/config/hubs";
 import { PatientProfileCard } from "@/components/patient/cards";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPortalView } from "@/features/patients/api/patients";
@@ -69,6 +71,8 @@ export default async function PortalProfilePage() {
           </CardContent>
         </Card>
       ) : null}
+    
+      <FouzaAddToHomeScreenCard appName={FOUZA_APP_NAMES.patient} />
     </div>
   );
 }

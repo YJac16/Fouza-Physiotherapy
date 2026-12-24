@@ -1,0 +1,24 @@
+.stage{min-height:100vh;display:grid;place-items:center;align-content:center;gap:1.5rem;padding:1.5rem;text-align:center;background:var(--bg)}
+.loader{position:relative;width:160px;height:160px;display:grid;place-items:center}
+.loader img{width:96px;height:96px;display:block}
+.ring{position:absolute;inset:0;width:160px;height:160px}
+.ring circle{fill:none;stroke-width:3;stroke-linecap:round}
+.ring .track{stroke:var(--aqua);opacity:.25}
+.ring .arc{stroke:var(--teal);stroke-dasharray:110 392}
+.loader .arcwrap{position:absolute;inset:0;transform-origin:50% 50%}
+.mark{transform-origin:50% 50%}
+.controls{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+.controls .btn{width:auto;min-width:140px}
+.label{font-size:1rem;margin:0}.state{font-size:.875rem;margin:0}
+/* One loop = 1.2s; transform + opacity only. Runs 4 times then rests on the static logo; Replay reloads. */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.reduced) .arcwrap{animation:spin 1.2s linear 4}
+  html:not(.reduced) .mark{animation:breathe 1.2s ease-in-out 4}
+  html:not(.reduced) .only-reduced{display:none}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.only-motion{display:none}}
+html.reduced .only-motion{display:none}
+html:not(.reduced) .only-reduced{display:none}
+@media (prefers-reduced-motion:reduce){html:not(.reduced) .only-reduced{display:block}}

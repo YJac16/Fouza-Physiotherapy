@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fouza Physiotherapy – Card at 390px and 360px (mockup)</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+body{padding:1rem;background:#e9f0f0}
+.note{max-width:50rem;margin:0 auto 1rem}
+.frames{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+figure{margin:0}figcaption{text-align:center;font-size:.875rem;margin-bottom:.5rem}
+iframe{border:1px solid var(--border);background:var(--bg);height:900px;display:block}
+</style></head><body>
+<p class="mock-note note"><strong>Note:</strong> <code>card.html</code> is fully responsive, so this page simply frames the same file at real 390px and 360px viewport widths (iframe width = viewport width). No horizontal overflow at either width; verified with Playwright (scrollWidth == clientWidth).</p>
+<div class="frames">
+<figure><figcaption>390px</figcaption><iframe src="card.html" width="390" title="Card at 390px"></iframe></figure>
+<figure><figcaption>360px</figcaption><iframe src="card.html" width="360" title="Card at 360px"></iframe></figure>
+</div></body></html>

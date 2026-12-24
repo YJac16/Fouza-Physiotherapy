@@ -69,6 +69,7 @@ export function Newsletter({
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
+            className="min-h-[44px]"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={status === "error"}
@@ -76,7 +77,7 @@ export function Newsletter({
           />
         </div>
         {error ? <FormMessage tone="error">{error}</FormMessage> : null}
-        <Button type="submit" className="w-full" loading={status === "loading"}>
+        <Button type="submit" className="min-h-[44px] w-full" loading={status === "loading"}>
           Subscribe
         </Button>
       </form>

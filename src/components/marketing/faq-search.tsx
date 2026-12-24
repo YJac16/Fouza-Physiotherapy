@@ -43,7 +43,7 @@ export function FaqSearch({
             role="tab"
             aria-selected={category === cat}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               category === cat
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-border text-muted-foreground hover:bg-secondary",
@@ -60,6 +60,7 @@ export function FaqSearch({
         </p>
       ) : (
         <FaqAccordion
+          headingLevel="h2"
           items={filtered.map((item) => ({
             id: item.id,
             question: item.question,

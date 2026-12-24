@@ -18,7 +18,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Typography } from "@/components/ui/typography";
-import { routes } from "@/config/routes";
+import { PATIENT_LOGIN_URL, routes } from "@/config/routes";
 import { siteConfig, telHref } from "@/config/site";
 import {
   type BookingActionState,
@@ -779,7 +779,20 @@ export function BookingWizard({
                 </div>
 
                 {confirmState.error ? (
-                  <FormMessage tone="error">{confirmState.error}</FormMessage>
+                  <FormMessage tone="error">
+                    <span>{confirmState.error}</span>
+                    {confirmState.error.toLowerCase().includes("sign in") ? (
+                      <>
+                        {" "}
+                        <Link
+                          href={PATIENT_LOGIN_URL}
+                          className="font-semibold underline underline-offset-2"
+                        >
+                          Patient login →
+                        </Link>
+                      </>
+                    ) : null}
+                  </FormMessage>
                 ) : null}
                 {!holdToken ? (
                   <FormMessage tone="error">

@@ -144,7 +144,7 @@ export function AppointmentActions({
               type="button"
               size="sm"
               disabled={pending}
-              className="w-full sm:w-auto"
+              className="min-h-11 w-full sm:w-auto"
               onClick={() => handleAttendance("completed")}
             >
               Complete
@@ -156,7 +156,7 @@ export function AppointmentActions({
               size="sm"
               variant="outline"
               disabled={pending}
-              className="w-full sm:w-auto"
+              className="min-h-11 w-full sm:w-auto"
               onClick={() => handleAttendance("no_show")}
             >
               No-show
@@ -168,7 +168,7 @@ export function AppointmentActions({
               size="sm"
               variant="outline"
               disabled={pending}
-              className="w-full sm:w-auto"
+              className="min-h-11 w-full sm:w-auto"
               onClick={() => handleAttendance("confirmed")}
             >
               Mark as booked
@@ -180,7 +180,7 @@ export function AppointmentActions({
               size="sm"
               variant="outline"
               disabled={pending}
-              className="w-full sm:w-auto"
+              className="min-h-11 w-full sm:w-auto"
               onClick={() => {
                 setMessage(null);
                 setMode("reschedule");
@@ -194,7 +194,7 @@ export function AppointmentActions({
               type="button"
               size="sm"
               variant="ghost"
-              className="w-full text-destructive hover:text-destructive sm:w-auto"
+              className="min-h-11 w-full text-destructive hover:text-destructive sm:w-auto"
               disabled={pending}
               onClick={() => {
                 setMessage(null);
@@ -216,7 +216,7 @@ export function AppointmentActions({
               size="sm"
               variant="danger"
               loading={pending}
-              className="w-full sm:w-auto"
+              className="min-h-11 w-full sm:w-auto"
               onClick={handleCancel}
             >
               Yes, cancel
@@ -226,7 +226,7 @@ export function AppointmentActions({
               size="sm"
               variant="outline"
               disabled={pending}
-              className="w-full sm:w-auto"
+              className="min-h-11 w-full sm:w-auto"
               onClick={() => setMode("idle")}
             >
               Keep
@@ -256,7 +256,7 @@ export function AppointmentActions({
                   size="sm"
                   variant="outline"
                   disabled={pending}
-                  className="w-full justify-start sm:w-auto"
+                  className="min-h-11 w-full justify-start sm:w-auto"
                   onClick={() => handleReschedule(slot)}
                 >
                   {slot.label}
@@ -267,6 +267,7 @@ export function AppointmentActions({
           <Button
             type="button"
             size="sm"
+            className="min-h-11"
             variant="ghost"
             disabled={pending}
             onClick={() => {

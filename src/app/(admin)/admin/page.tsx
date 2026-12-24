@@ -140,7 +140,7 @@ export default async function AdminDashboardPage() {
         <section className="space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold">Today&apos;s appointments</h2>
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" className="min-h-11">
               <Link href={routes.admin.appointments}>View all</Link>
             </Button>
           </div>
@@ -197,7 +197,7 @@ export default async function AdminDashboardPage() {
                 Daily cash, invoiced, and outstanding totals are on Analytics. Charts come in a
                 later phase — these cards are the source of truth for now.
               </p>
-              <Button asChild variant="outline" size="sm" className="mt-4">
+              <Button asChild variant="outline" size="sm" className="mt-4 min-h-11">
                 <Link href={routes.admin.analytics}>Open analytics</Link>
               </Button>
             </CardContent>

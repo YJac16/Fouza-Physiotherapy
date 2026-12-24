@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Container, Section } from "@/components/layout/container";
 import { Typography } from "@/components/ui/typography";
 import { cancellationPolicyNotice } from "@/content/pricing";
-import { routes } from "@/config/routes";
+import { PATIENT_LOGIN_URL, routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { loadBookingConfirmationSummary } from "@/features/booking/lib/confirmation";
 import { getSessionProfile } from "@/lib/auth/guards";
@@ -102,7 +102,7 @@ export default async function BookSuccessPage({ searchParams }: BookSuccessPageP
               actions={
                 <div className="flex w-full flex-col gap-3">
                   <Button asChild size="lg" className="w-full">
-                    <Link href={routes.auth.login}>Sign in to portal</Link>
+                    <Link href={PATIENT_LOGIN_URL}>Sign in to portal</Link>
                   </Button>
                   <Button asChild variant="ghost" className="w-full">
                     <Link href={routes.booking.root}>Book another appointment</Link>
@@ -163,7 +163,7 @@ export default async function BookSuccessPage({ searchParams }: BookSuccessPageP
                         <Link href={registerHref}>Create account</Link>
                       </Button>
                       <Button asChild variant="outline" className="w-full">
-                        <Link href={routes.auth.login}>Sign in</Link>
+                        <Link href={PATIENT_LOGIN_URL}>Sign in</Link>
                       </Button>
                       <Button asChild variant="ghost" className="w-full">
                         <Link href={routes.marketing.home}>Continue without account</Link>

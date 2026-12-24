@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { PageHero } from "@/components/marketing";
+import { JumpChips } from "@/components/marketing/jump-chips";
+import { Timeline } from "@/components/shared/timeline";
 import { FeatureCard } from "@/components/shared/feature-card";
 import { FadeIn } from "@/components/ui/motion";
 import { Button } from "@/components/ui/button";
@@ -78,6 +80,49 @@ const approach = [
   },
 ];
 
+
+const aboutJumpChips = [
+  { id: "our-story", label: "Our story" },
+  { id: "mission-vision", label: "Mission & vision" },
+  { id: "values", label: "Values" },
+  { id: "approach", label: "Approach" },
+  { id: "patient-journey", label: "Patient journey" },
+  { id: "our-space", label: "Our space" },
+];
+
+const patientJourney = [
+  {
+    id: "1",
+    title: "Book online",
+    description: "Choose a time that works for you.",
+  },
+  {
+    id: "2",
+    title: "Complete intake",
+    description: "Share your history so we can prepare.",
+  },
+  {
+    id: "3",
+    title: "Consultation",
+    description: "Thorough assessment and clear explanation.",
+  },
+  {
+    id: "4",
+    title: "Treatment",
+    description: "Hands-on care tailored to your needs.",
+  },
+  {
+    id: "5",
+    title: "Exercise programme",
+    description: "A plan you can follow at home.",
+  },
+  {
+    id: "6",
+    title: "Recovery",
+    description: "Progress tracked toward your goals.",
+  },
+];
+
 export default function AboutPage() {
   return (
     <>
@@ -97,7 +142,9 @@ export default function AboutPage() {
         ]}
       />
 
-      <Section spacing="md">
+      <JumpChips items={aboutJumpChips} />
+
+      <Section id="our-story" spacing="md" className="scroll-mt-[128px]">
         <Container>
           <div className="grid items-center gap-10 tablet:grid-cols-2 tablet:gap-16">
             <div className="space-y-5">
@@ -150,7 +197,7 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Section spacing="md" tone="muted">
+      <Section id="mission-vision" spacing="md" tone="muted" className="scroll-mt-[128px]">
         <Container>
           <div className="grid gap-6 tablet:grid-cols-2">
             <div className="overflow-hidden rounded-2xl border border-border/80 bg-card p-8 shadow-sm">
@@ -185,7 +232,7 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Section spacing="md">
+      <Section id="values" spacing="md" className="scroll-mt-[128px]">
         <Container>
           <SectionHeader
             eyebrow="Our values"
@@ -205,7 +252,7 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Section spacing="md" tone="soft">
+      <Section id="approach" spacing="md" tone="soft" className="scroll-mt-[128px]">
         <Container size="lg">
           <SectionHeader
             eyebrow="Our approach"
@@ -233,7 +280,18 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Section spacing="md">
+      <Section id="patient-journey" spacing="md" className="scroll-mt-[128px]">
+        <Container size="lg">
+          <SectionHeader
+            eyebrow="Patient journey"
+            title="A clear path from booking to recovery"
+            description="Every step is designed to reduce uncertainty and support lasting results."
+          />
+          <Timeline items={patientJourney} />
+        </Container>
+      </Section>
+
+      <Section id="our-space" spacing="md" tone="muted" className="scroll-mt-[128px]">
         <Container>
           <SectionHeader
             eyebrow="Our space"

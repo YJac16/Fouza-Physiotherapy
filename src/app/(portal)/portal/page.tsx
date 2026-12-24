@@ -101,7 +101,7 @@ export default async function PortalHomePage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold">Upcoming appointments</h2>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="min-h-11">
                 <Link href={routes.portal.appointments}>View all</Link>
               </Button>
             </div>
@@ -141,7 +141,7 @@ export default async function PortalHomePage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold">Programmes</h2>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="min-h-11">
                 <Link href={routes.portal.programmes}>View all</Link>
               </Button>
             </div>
@@ -198,7 +198,7 @@ export default async function PortalHomePage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold">Invoices</h2>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="min-h-11">
                 <Link href={routes.portal.invoices}>View all</Link>
               </Button>
             </div>
@@ -231,7 +231,7 @@ export default async function PortalHomePage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold">Documents</h2>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="min-h-11">
                 <Link href={routes.portal.documents}>View all</Link>
               </Button>
             </div>

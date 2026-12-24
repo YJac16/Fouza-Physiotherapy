@@ -146,6 +146,15 @@
 }
 
 @layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .touch-target {
     min-height: 2.75rem;
     min-width: 2.75rem;
@@ -228,5 +237,93 @@
     left: 0;
     top: 0;
     width: 100%;
+  }
+}
+
+/* Fouza Hub Shell Motion & Approved GoOps-style Branded Loaders */
+@keyframes fouza-hub-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fouza-hub-drop-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fouza-loader-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fouza-loader-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.fouza-hub-page {
+  animation: fouza-hub-fade-up 220ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.fouza-hub-install {
+  animation: fouza-hub-drop-in 220ms ease both;
+}
+.fouza-hub-tap {
+  transition: transform 150ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.fouza-hub-tap:active {
+  transform: scale(0.97);
+}
+.fouza-hub-pill {
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.fouza-hub-scrim {
+  transition: opacity 200ms ease;
+}
+.fouza-hub-sheet {
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.fouza-loader-stage {
+  --track: #58C9D5;
+  --arc-a: #58C9D5;
+  --arc-b: #309AA6;
+  --dot: #1B6670;
+  --bar: #D6E4E5;
+  --bar-fill: #1B6670;
+}
+.fouza-loader-stage[data-hub-loader="admin"] {
+  --track: #309AA6;
+  --arc-a: #309AA6;
+  --arc-b: #1B6670;
+  --dot: #58C9D5;
+  --bar: #D6E4E5;
+  --bar-fill: #1B6670;
+}
+.fouza-loader-orbit {
+  animation: fouza-loader-orbit 1.2s linear infinite;
+}
+.fouza-loader-mark {
+  animation: fouza-loader-breathe 1.2s ease-in-out infinite;
+}
+.fouza-loader-progress {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fouza-hub-page,
+  .fouza-hub-install,
+  .fouza-hub-tap,
+  .fouza-hub-pill,
+  .fouza-hub-scrim,
+  .fouza-hub-sheet {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fouza-hub-tap:active {
+    transform: none !important;
+  }
+  .fouza-loader-orbit,
+  .fouza-loader-mark {
+    animation: none !important;
+  }
+  .fouza-loader-orbit {
+    display: none !important;
+  }
+  .fouza-loader-progress {
+    display: block !important;
   }
 }

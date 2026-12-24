@@ -1,4 +1,4 @@
-/* Fouza Physiotherapy – mockup tokens. No external fonts: brand fonts first, system fallbacks after. */
+/* Fouza Physiotherapy – brand tokens. No external fonts: brand fonts first, system fallbacks after. */
 :root{
   --aqua:#58C9D5; --teal:#309AA6; --teal-dark:#1B6670; /* teal-dark = AA-safe text/button shade (6.4:1 on bg) */
   --bg:#FBFDFD; --secondary:#F2F7F7; --text:#606062; --ink:#2F3436; --border:#D6E4E5;
@@ -20,4 +20,3 @@ img{max-width:100%;height:auto}
 .btn-primary:hover{background:#155760}
 .btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.mock-note{font-size:.875rem;background:#fff7e0;color:#5c4400;border:1px dashed #c9a227;border-radius:8px;padding:.5rem .75rem;margin:1rem auto;max-width:34rem}

@@ -3,7 +3,7 @@
   "name": "Fouza Physiotherapy Admin",
   "short_name": "Fouza Admin",
   "description": "Staff-only admin portal (placeholder name until confirmed by Yaseen).",
-  "start_url": "https://admin.fouzaphysiotherapy.co.za/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

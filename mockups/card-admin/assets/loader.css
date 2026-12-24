@@ -12,8 +12,8 @@
 .label{font-size:1rem;margin:0}.state{font-size:.875rem;margin:0}
 /* One loop = 1.2s; transform + opacity only. Runs 4 times then rests on the static logo; Replay reloads. */
 @media (prefers-reduced-motion:no-preference){
-  html:not(.reduced) .arcwrap{animation:spin 1.2s linear 4}
-  html:not(.reduced) .mark{animation:breathe 1.2s ease-in-out 4}
+  html:not(.reduced) .arcwrap{animation:spin 1.2s linear infinite}
+  html:not(.reduced) .mark{animation:breathe 1.2s ease-in-out infinite}
   html:not(.reduced) .only-reduced{display:none}
 }
 @keyframes spin{to{transform:rotate(360deg)}}

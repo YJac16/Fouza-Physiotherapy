@@ -185,7 +185,7 @@ export function AdminAppointmentCard({
               </CardTitle>
               <Badge
                 variant={adminApptStatus[status]}
-                className="w-fit shrink-0 capitalize"
+                className={cn("w-fit shrink-0 capitalize", status === "scheduled" && "text-[hsl(186_55%_30%)]", status === "completed" && "text-[hsl(152_55%_28%)]")}
               >
                 {status.replace("-", " ")}
               </Badge>

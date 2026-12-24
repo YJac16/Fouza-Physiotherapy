@@ -48,7 +48,7 @@ export function PatientProfileCard({
       <CardHeader className="flex-row items-center gap-4 space-y-0">
         <Avatar className="size-16 shrink-0">
           {imageSrc ? <AvatarImage src={imageSrc} alt={name} /> : null}
-          <AvatarFallback className="bg-primary/10 text-primary">{initials}</AvatarFallback>
+          <AvatarFallback className="bg-primary/10 text-[#1B6670]">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <CardTitle className="truncate leading-snug">{name}</CardTitle>
@@ -295,12 +295,12 @@ export function InvoiceCard({
             <CardDescription className="truncate">{date}</CardDescription>
           </div>
         </div>
-        <Badge variant={invoiceStatus[status]} className="shrink-0">
+        <Badge variant={invoiceStatus[status]} className={cn("shrink-0", invoiceStatus[status] === "success" && "text-[hsl(152_55%_28%)]")}>
           {invoiceStatusLabel[status]}
         </Badge>
       </CardHeader>
       <CardContent className="pt-0">
-        <Typography variant="h4" className="text-primary">
+        <Typography variant="h4" className="text-[#1B6670]">
           {amount}
         </Typography>
       </CardContent>

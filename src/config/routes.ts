@@ -36,6 +36,7 @@ export const routes = {
   portal: {
     root: "/portal",
     appointments: "/portal/appointments",
+    appointment: (id: string) => `/portal/appointments/${id}` as const,
     programmes: "/portal/programmes",
     invoices: "/portal/invoices",
     invoice: (id: string) => `/portal/invoices/${id}` as const,

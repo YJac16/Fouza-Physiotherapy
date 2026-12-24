@@ -1,5 +1,5 @@
 import { SiteShell } from "@/components/layout/site-shell";
-import { WhatsAppFloat } from "@/components/shared/whatsapp-float";
+import { StickyBookBar } from "@/components/shared/sticky-book-bar";
 import { InstallHint } from "@/components/pwa/install-hint";
 import { AnalyticsConsentBanner } from "@/components/analytics/consent-banner";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
@@ -22,7 +22,7 @@ export default async function MarketingLayout({
       <InstallHint />
       <JsonLd data={medicalBusinessJsonLd()} />
       <div id="main-content">{children}</div>
-      <WhatsAppFloat />
+      <StickyBookBar />
       <AnalyticsConsentBanner />
     </SiteShell>
   );

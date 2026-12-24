@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { PageHero } from "@/components/marketing";
+import { JumpChips } from "@/components/marketing/jump-chips";
 import { Timeline } from "@/components/shared/timeline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,15 @@ export const metadata: Metadata = buildMetadata({
   path: routes.marketing.meetFouza,
 });
 
+
+const meetFouzaJumpChips = [
+  { id: "career-milestones", label: "From UCT to private practice" },
+  { id: "training-registration", label: "Training and registration" },
+  { id: "special-interests", label: "Areas Fouza is especially passionate about" },
+  { id: "in-the-clinic", label: "A closer look at treatment with Fouza" },
+  { id: "treatment-philosophy", label: "How Fouza approaches every patient" },
+];
+
 export default function MeetFouzaPage() {
   return (
     <>
@@ -41,6 +51,8 @@ export default function MeetFouzaPage() {
           { label: "Meet Fouza" },
         ]}
       />
+
+      <JumpChips items={meetFouzaJumpChips} />
 
       <Section spacing="md">
         <Container>
@@ -103,11 +115,13 @@ export default function MeetFouzaPage() {
               </div>
 
               <div>
-                <SectionHeader
+                <div id="career-milestones" className="scroll-mt-[128px]">
+            <SectionHeader
                   eyebrow="Career milestones"
                   title="From UCT to private practice"
                   className="mb-8"
                 />
+          </div>
                 <Timeline
                   items={fouzaBio.timeline.map((entry) => ({
                     id: entry.year,
@@ -119,11 +133,13 @@ export default function MeetFouzaPage() {
               </div>
 
               <div>
-                <SectionHeader
+                <div id="training-registration" className="scroll-mt-[128px]">
+            <SectionHeader
                   eyebrow="Qualifications"
                   title="Training and registration"
                   className="mb-8"
                 />
+          </div>
                 <div className="grid gap-4 tablet:grid-cols-2">
                   {fouzaBio.qualifications.map((qualification) => {
                     const Icon = qualification.icon;
@@ -154,11 +170,13 @@ export default function MeetFouzaPage() {
 
       <Section spacing="md" tone="muted">
         <Container>
-          <SectionHeader
+          <div id="special-interests" className="scroll-mt-[128px]">
+            <SectionHeader
             eyebrow="Special interests"
             title="Areas Fouza is especially passionate about"
             description="While every physiotherapy concern is welcome, these are the areas Fouza has developed particular depth in."
           />
+          </div>
           <div className="grid gap-6 tablet:grid-cols-2 lg:grid-cols-3">
             {fouzaBio.specialInterests.map((interest) => {
               const Icon = interest.icon;
@@ -186,10 +204,12 @@ export default function MeetFouzaPage() {
 
       <Section spacing="md">
         <Container>
-          <SectionHeader
+          <div id="in-the-clinic" className="scroll-mt-[128px]">
+            <SectionHeader
             eyebrow="In the clinic"
             title="A closer look at treatment with Fouza"
           />
+          </div>
           <div className="grid gap-4 tablet:grid-cols-2 lg:grid-cols-3">
             {[
               { src: fouzaBio.images.treatment, alt: "Fouza treating a patient" },
@@ -212,12 +232,14 @@ export default function MeetFouzaPage() {
 
       <Section spacing="md" tone="soft">
         <Container size="md">
-          <SectionHeader
+          <div id="treatment-philosophy" className="scroll-mt-[128px]">
+            <SectionHeader
             eyebrow="Treatment philosophy"
             title="How Fouza approaches every patient"
             align="center"
             className="mx-auto"
           />
+          </div>
           <div className="grid gap-6 tablet:grid-cols-2">
             {fouzaBio.philosophy.map((item) => (
               <div

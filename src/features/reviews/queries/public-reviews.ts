@@ -15,15 +15,17 @@ export type PublicReviewsPayload = {
 };
 
 function catalogAsTestimonials(limit?: number): Testimonial[] {
-  const rows = officialGoogleReviews.map((r) => ({
-    id: r.googleReviewId,
-    author: r.authorName,
-    rating: r.rating,
-    content: r.text,
-    date: r.reviewedAt.slice(0, 7),
-    source: "Google",
-    featured: r.featured,
-  }));
+  const rows = [...officialGoogleReviews]
+    .sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt))
+    .map((r) => ({
+      id: r.googleReviewId,
+      author: r.authorName,
+      rating: r.rating,
+      content: r.text,
+      date: r.reviewedAt.slice(0, 7),
+      source: "Google",
+      featured: r.featured,
+    }));
   return typeof limit === "number" ? rows.slice(0, limit) : rows;
 }
 

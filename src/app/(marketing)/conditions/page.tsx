@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { PageHero } from "@/components/marketing";
-import { ConditionCard } from "@/components/marketing/cards";
-import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/layout/container";
+import { PageHero } from "@/components/marketing";
+import { ConditionsAccordion } from "@/components/marketing/conditions-accordion";
+import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { routes } from "@/config/routes";
-import { conditionHref, conditions, persistentPainAudiences } from "@/content/conditions";
+import { conditions, persistentPainAudiences } from "@/content/conditions";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -37,18 +37,31 @@ export default function ConditionsPage() {
         ]}
       />
 
-      <Section spacing="md" tone="muted">
-        <Container>
+      <Section spacing="sm">
+        <Container size="lg">
+          <SectionHeader
+            eyebrow="Conditions"
+            title="Find guidance for your concern"
+            description="Focus areas include persistent and chronic pain conditions. Tap any condition for a summary and full guide."
+            className="mb-5"
+          />
+          <ConditionsAccordion items={conditions} />
+        </Container>
+      </Section>
+
+      <Section spacing="sm" tone="muted">
+        <Container size="lg">
           <SectionHeader
             eyebrow="Who this is for"
             title="When pain hasn’t settled as expected"
             description="You don’t need a perfect diagnosis label to get help. These are common reasons people seek care here."
+            className="mb-5"
           />
-          <ul className="mt-2 grid gap-3 tablet:grid-cols-2">
+          <ul className="grid gap-3 tablet:grid-cols-2">
             {persistentPainAudiences.map((item) => (
               <li
                 key={item}
-                className="rounded-xl border border-border/80 bg-card px-5 py-4 text-sm leading-relaxed text-foreground shadow-sm"
+                className="rounded-xl border border-border/80 bg-card px-4 py-3.5 text-sm leading-relaxed text-foreground shadow-sm"
               >
                 {item}
               </li>
@@ -57,47 +70,26 @@ export default function ConditionsPage() {
         </Container>
       </Section>
 
-      <Section spacing="md">
-        <Container>
-          <SectionHeader
-            eyebrow="Conditions"
-            title="Find guidance for your concern"
-            description="Focus areas include persistent and chronic pain conditions. Not sure if yours is listed? Contact us — we treat a wide range of musculoskeletal concerns."
-          />
-          <div className="grid gap-4 tablet:grid-cols-2 lg:grid-cols-3">
-            {conditions.map((condition) => (
-              <ConditionCard
-                key={condition.slug}
-                name={condition.name}
-                summary={condition.summary}
-                href={conditionHref(condition.slug)}
-              />
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      <Section spacing="md" tone="muted">
+      <Section spacing="sm">
         <Container size="md">
-          <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/5 via-background to-accent-soft/40 p-8 text-center shadow-soft tablet:p-12">
+          <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/5 via-background to-accent-soft/40 p-6 text-center shadow-soft tablet:p-10">
             <SectionHeader
               title="Don't see your condition listed?"
               description="Every case is unique. Reach out and we'll let you know how we can help."
               align="center"
-              className="mx-auto mb-6"
+              className="mx-auto mb-5"
             />
-            <Typography variant="small" className="mx-auto mb-6 max-w-md text-muted-foreground">
-              Persistent pain that has lasted longer than expected is always worth a conversation —
-              even when it doesn’t match a named diagnosis on this page.
-            </Typography>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href={routes.booking.root}>Book appointment</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
                 <Link href={routes.marketing.contact}>Contact us</Link>
               </Button>
+              <Button asChild variant="outline" size="lg" className="min-h-[48px] w-full sm:w-auto">
+                <Link href={routes.booking.root}>Book appointment</Link>
+              </Button>
             </div>
+            <Typography variant="small" className="mt-4 text-muted-foreground">
+              Not sure where to start? An initial consultation covers a full assessment.
+            </Typography>
           </div>
         </Container>
       </Section>

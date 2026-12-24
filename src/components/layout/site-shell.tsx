@@ -24,7 +24,12 @@ export function SiteShell({
   auth = null,
 }: SiteShellProps) {
   return (
-    <div className={cn("flex min-h-screen min-w-0 flex-col overflow-x-hidden bg-background", className)}>
+    <div
+      className={cn(
+        "flex min-h-screen min-w-0 flex-col overflow-x-clip bg-background",
+        className,
+      )}
+    >
       <Navbar ctaHref={navbarCtaHref} ctaLabel={navbarCtaLabel} auth={auth} />
       <main className="min-w-0 flex-1">{children}</main>
       <Footer showNewsletter={showNewsletter} auth={auth} />

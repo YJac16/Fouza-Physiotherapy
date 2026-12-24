@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
 import { Newsletter } from "@/components/shared/newsletter";
 import { Separator } from "@/components/ui/separator";
-import { routes } from "@/config/routes";
+import { ADMIN_LOGIN_URL, PATIENT_LOGIN_URL, routes } from "@/config/routes";
 import { mapsQueryUrl, siteConfig, telHref } from "@/config/site";
 import { cn } from "@/lib/utils";
 import type { AppRole } from "@/types/auth";
@@ -18,12 +18,18 @@ const explore = [
   { label: "Pricing", href: routes.marketing.pricing },
 ];
 
+const care = [
+  { label: "Book appointment", href: routes.booking.root },
+  { label: "FAQs", href: routes.marketing.faq },
+  { label: "Blog", href: routes.marketing.blog },
+  { label: "Contact", href: routes.marketing.contact },
+  { label: "Reviews", href: routes.marketing.reviews },
+];
+
 const legal = [
   { label: "Privacy Policy", href: routes.marketing.privacy },
   { label: "Terms & Conditions", href: routes.marketing.terms },
 ];
-
-const STAFF_ROLES: AppRole[] = ["admin", "practitioner", "receptionist"];
 
 export interface FooterProps {
   className?: string;
@@ -31,84 +37,75 @@ export interface FooterProps {
   auth?: { role: AppRole } | null;
 }
 
-export function Footer({ className, showNewsletter = true, auth = null }: FooterProps) {
+export function Footer({ className, showNewsletter = true }: FooterProps) {
   const year = new Date().getFullYear();
-  const account =
-    auth == null
-      ? { label: "Sign in", href: routes.auth.login }
-      : STAFF_ROLES.includes(auth.role)
-        ? { label: "Admin", href: routes.admin.root }
-        : { label: "My portal", href: routes.portal.root };
-
-  const care = [
-    { label: "Book appointment", href: routes.booking.root },
-    { label: "FAQs", href: routes.marketing.faq },
-    { label: "Blog", href: routes.marketing.blog },
-    { label: "Contact", href: routes.marketing.contact },
-    { label: "Reviews", href: routes.marketing.reviews },
-    account,
-  ];
 
   return (
     <footer className={cn("border-t border-border/70 bg-secondary/40", className)}>
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-4">
+      <div className="mx-auto max-w-7xl px-5 pt-10 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-14">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="space-y-4 lg:col-span-4">
             <Logo />
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               {siteConfig.description}
             </p>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <ul className="space-y-0.5 text-sm text-muted-foreground">
+              <li>
                 <a
                   href={mapsQueryUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-foreground"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2.5 hover:text-foreground"
                 >
-                  {siteConfig.address}
+                  <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+                  <span>{siteConfig.address}</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <MessageCircle className="size-4 text-primary" aria-hidden />
+              <li>
                 <a
                   href={siteConfig.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-foreground"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2.5 hover:text-foreground"
                 >
-                  WhatsApp
+                  <MessageCircle className="size-4 shrink-0 text-primary" aria-hidden />
+                  <span>WhatsApp</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Mail className="size-4 text-primary" aria-hidden />
-                <a href={`mailto:${siteConfig.email}`} className="hover:text-foreground">
-                  {siteConfig.email}
+              <li>
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2.5 hover:text-foreground"
+                >
+                  <Mail className="size-4 shrink-0 text-primary" aria-hidden />
+                  <span>{siteConfig.email}</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Phone className="size-4 text-primary" aria-hidden />
-                <a href={telHref()} className="hover:text-foreground">
-                  {siteConfig.phoneDisplay}
+              <li>
+                <a
+                  href={telHref()}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2.5 hover:text-foreground"
+                >
+                  <Phone className="size-4 shrink-0 text-primary" aria-hidden />
+                  <span>{siteConfig.phoneDisplay}</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Clock className="size-4 text-primary" aria-hidden />
+              <li className="flex min-h-[44px] items-center gap-2.5">
+                <Clock className="size-4 shrink-0 text-primary" aria-hidden />
                 <span>{siteConfig.hoursSummary}</span>
               </li>
             </ul>
           </div>
 
-          <div className="grid gap-8 tablet:grid-cols-3 lg:col-span-4">
+          <div className="grid grid-cols-2 gap-6 tablet:grid-cols-3 lg:col-span-4">
             <div>
-              <p className="mb-3 text-sm font-semibold text-foreground">Explore</p>
-              <ul className="space-y-2">
+              <p className="mb-1 text-sm font-semibold text-foreground">Explore</p>
+              <ul>
                 {explore.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}
                     </Link>
@@ -117,13 +114,13 @@ export function Footer({ className, showNewsletter = true, auth = null }: Footer
               </ul>
             </div>
             <div>
-              <p className="mb-3 text-sm font-semibold text-foreground">Care</p>
-              <ul className="space-y-2">
+              <p className="mb-1 text-sm font-semibold text-foreground">Care</p>
+              <ul>
                 {care.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}
                     </Link>
@@ -131,14 +128,14 @@ export function Footer({ className, showNewsletter = true, auth = null }: Footer
                 ))}
               </ul>
             </div>
-            <div>
-              <p className="mb-3 text-sm font-semibold text-foreground">Legal</p>
-              <ul className="space-y-2">
+            <div className="col-span-2 tablet:col-span-1">
+              <p className="mb-1 text-sm font-semibold text-foreground">Legal</p>
+              <ul className="flex flex-wrap gap-x-6 tablet:block">
                 {legal.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}
                     </Link>
@@ -155,16 +152,35 @@ export function Footer({ className, showNewsletter = true, auth = null }: Footer
           ) : null}
         </div>
 
-        <Separator className="my-10" />
+        <Separator className="my-6 lg:my-10" />
 
-        <div className="flex flex-col gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {siteConfig.practiceName}. All rights reserved.
-          </p>
-          <p>
-            Add to Home Screen: iPhone Share → Add to Home Screen · Android/Chrome menu → Install
-            app
-          </p>
+        <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p>
+              © {year} {siteConfig.practiceName}. All rights reserved.
+            </p>
+            <p>
+              Add to Home Screen: iPhone Share → Add to Home Screen · Android/Chrome menu → Install
+              app
+            </p>
+          </div>
+          <div className="flex items-center gap-4 text-xs">
+            <Link
+              href={PATIENT_LOGIN_URL}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center whitespace-nowrap text-muted-foreground/80 transition-colors hover:text-foreground"
+            >
+              Patient login
+            </Link>
+            <span aria-hidden className="text-border">
+              ·
+            </span>
+            <Link
+              href={ADMIN_LOGIN_URL}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center whitespace-nowrap text-muted-foreground/80 transition-colors hover:text-foreground"
+            >
+              Admin login
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

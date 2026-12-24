@@ -36,6 +36,7 @@ export const routes = {
   portal: {
     root: "/portal",
     appointments: "/portal/appointments",
+    appointment: (id: string) => `/portal/appointments/${id}` as const,
     programmes: "/portal/programmes",
     invoices: "/portal/invoices",
     invoice: (id: string) => `/portal/invoices/${id}` as const,
@@ -86,3 +87,11 @@ export const routes = {
     health: "/api/health",
   },
 } as const;
+
+/**
+ * Separate portal / admin login entry points.
+ * Single constants so they can be swapped to dedicated subdomains later
+ * (e.g. portal.fouzaphysiotherapy.co.za / admin.fouzaphysiotherapy.co.za).
+ */
+export const PATIENT_LOGIN_URL = routes.auth.login;
+export const ADMIN_LOGIN_URL = routes.auth.login;

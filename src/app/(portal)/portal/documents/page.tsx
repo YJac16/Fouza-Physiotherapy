@@ -44,7 +44,7 @@ export default async function PortalDocumentsPage() {
               type={letterTypeLabel(letter.letter_type)}
               date={new Date(`${letter.letter_date}T12:00:00`).toLocaleDateString("en-ZA")}
               actions={
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm" variant="outline" className="min-h-11">
                   <Link href={routes.portal.letter(letter.id)}>View / print</Link>
                 </Button>
               }

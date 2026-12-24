@@ -15,14 +15,16 @@ export default async function PortalAppointmentsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Appointments</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="font-display text-2xl font-semibold text-[#2F3436]">
+            Visits
+          </h1>
+          <p className="text-sm text-[#54585A]">
             {patient
-              ? `Visit history for ${patientDisplayName(patient)}.`
+              ? `Visit history and upcoming appointments for ${patientDisplayName(patient)}.`
               : "Your visit history and upcoming bookings."}
           </p>
         </div>
-        <Button asChild>
+        <Button asChild className="min-h-[44px]">
           <Link href={routes.booking.root}>Book appointment</Link>
         </Button>
       </div>
@@ -34,11 +36,11 @@ export default async function PortalAppointmentsPage() {
         />
       ) : !appointments?.length ? (
         <EmptyState
-          title="No appointments yet"
-          description="Book the first appointment online."
+          title="No upcoming appointments"
+          description="Book your next physiotherapy session online."
           action={
-            <Button asChild>
-              <Link href={routes.booking.root}>Book now</Link>
+            <Button asChild className="min-h-[44px]">
+              <Link href={routes.booking.root}>Book appointment</Link>
             </Button>
           }
         />
@@ -50,15 +52,20 @@ export default async function PortalAppointmentsPage() {
               | null
               | undefined;
             return (
-              <AppointmentHistoryCard
+              <Link
                 key={appt.id}
-                title={service?.name ?? "Appointment"}
-                date={new Date(appt.starts_at).toLocaleString("en-ZA", {
-                  timeZone: "Africa/Johannesburg",
-                })}
-                practitioner="Fouza Physiotherapy"
-                outcome={appt.status}
-              />
+                href={routes.portal.appointment(appt.id)}
+                className="fouza-hub-tap block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6670]"
+              >
+                <AppointmentHistoryCard
+                  title={service?.name ?? "Appointment"}
+                  date={new Date(appt.starts_at).toLocaleString("en-ZA", {
+                    timeZone: "Africa/Johannesburg",
+                  })}
+                  practitioner="Fouza Physiotherapy"
+                  outcome={appt.status}
+                />
+              </Link>
             );
           })}
         </div>

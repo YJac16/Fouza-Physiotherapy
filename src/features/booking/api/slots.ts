@@ -8,13 +8,7 @@ import {
 
 export type Slot = { startsAt: string; endsAt: string; label: string };
 
-async function readBufferMinutes(admin: ReturnType<typeof createServiceClient>) {
-  const { data } = await admin
-    .from("practice_settings")
-    .select("value")
-    .eq("key", "booking.buffer_minutes")
-    .maybeSingle();
-  const raw = data?.value;
+function parsePositiveIntSetting(raw: unknown, fallback = 0): number {
   const n =
     typeof raw === "number"
       ? raw
@@ -23,7 +17,25 @@ async function readBufferMinutes(admin: ReturnType<typeof createServiceClient>) 
         : typeof raw === "object" && raw !== null && "value" in (raw as object)
           ? Number((raw as { value: unknown }).value)
           : Number(raw);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}
+
+async function readBookingSlotRules(admin: ReturnType<typeof createServiceClient>) {
+  const { data } = await admin
+    .from("practice_settings")
+    .select("key, value")
+    .in("key", [
+      "booking.buffer_minutes",
+      "booking.min_lead_hours",
+      "booking.max_horizon_days",
+    ]);
+
+  const map = new Map((data ?? []).map((row) => [row.key, row.value]));
+  return {
+    bufferMinutes: Math.min(120, parsePositiveIntSetting(map.get("booking.buffer_minutes"), 0)),
+    minLeadHours: Math.min(168, parsePositiveIntSetting(map.get("booking.min_lead_hours"), 0)),
+    maxHorizonDays: Math.min(365, parsePositiveIntSetting(map.get("booking.max_horizon_days"), 90)),
+  };
 }
 
 /**
@@ -49,6 +61,8 @@ export async function listAvailableSlots(input: {
   excludeAppointmentId?: string;
   /** When confirming a hold, ignore that hold in busy intervals. */
   excludeHoldId?: string;
+  /** Staff bookings may optionally bypass public lead-time / horizon caps. */
+  bypassLeadLimits?: boolean;
 }): Promise<Slot[]> {
   const admin = createServiceClient();
 
@@ -58,7 +72,13 @@ export async function listAvailableSlots(input: {
     .eq("id", input.serviceId)
     .maybeSingle();
   const duration = service?.duration_minutes ?? 60;
-  const bufferMinutes = await readBufferMinutes(admin);
+  const { bufferMinutes, minLeadHours, maxHorizonDays } = await readBookingSlotRules(admin);
+
+  if (!input.bypassLeadLimits && maxHorizonDays > 0) {
+    const requestedDay = new Date(`${input.date}T12:00:00+02:00`);
+    const maxDate = new Date(Date.now() + maxHorizonDays * 24 * 60 * 60 * 1000);
+    if (requestedDay > maxDate) return [];
+  }
 
   const day = new Date(`${input.date}T12:00:00+02:00`).getDay();
 
@@ -144,6 +164,10 @@ export async function listAvailableSlots(input: {
 
   const slots: Slot[] = [];
   const now = new Date();
+  const earliestAllowed =
+    !input.bypassLeadLimits && minLeadHours > 0
+      ? addMinutes(now, minLeadHours * 60)
+      : now;
 
   for (const window of windows) {
     const slotMinutes = window.slotMinutes || duration;
@@ -153,7 +177,7 @@ export async function listAvailableSlots(input: {
     while (addMinutes(cursor, duration) <= end) {
       const slotEnd = addMinutes(cursor, duration);
       const conflict = busy.some((b) => overlaps(cursor, slotEnd, b.start, b.end));
-      if (!conflict && cursor > now) {
+      if (!conflict && cursor > earliestAllowed) {
         const label = cursor.toLocaleTimeString("en-ZA", {
           hour: "2-digit",
           minute: "2-digit",

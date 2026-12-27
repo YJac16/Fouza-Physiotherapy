@@ -21,20 +21,28 @@ export type InvoicePracticeIdentifiers = {
 };
 
 export async function getInvoicePracticeIdentifiers(): Promise<InvoicePracticeIdentifiers> {
-  const [practiceNumberSetting, ptNumberSetting, vatNumberSetting] = await Promise.all([
-    getPracticeSetting("practice.number"),
-    getPracticeSetting("practice.pt_number"),
-    getPracticeSetting("practice.vat_number"),
-  ]);
+  const [practiceNumberSetting, ptNumberSetting, vatNumberSetting, vatRegisteredSetting] =
+    await Promise.all([
+      getPracticeSetting("practice.number"),
+      getPracticeSetting("practice.pt_number"),
+      getPracticeSetting("practice.vat_number"),
+      getPracticeSetting("practice.vat_registered"),
+    ]);
 
   const practiceNumberFromDb =
-    typeof practiceNumberSetting === "string" ? practiceNumberSetting.trim() : null;
+    typeof practiceNumberSetting === "string" ? practiceNumberSetting.trim() || null : null;
   const envPracticeNumber = siteConfig.founder.practiceNumber?.trim() || null;
+  const isVatRegistered =
+    vatRegisteredSetting === false || vatRegisteredSetting === "false" ? false : true;
 
   return {
-    practiceNumber: envPracticeNumber || practiceNumberFromDb,
+    // DB setting takes precedence over env fallback so admin updates take effect immediately.
+    practiceNumber: practiceNumberFromDb || envPracticeNumber,
     ptNumber: typeof ptNumberSetting === "string" ? ptNumberSetting.trim() || null : null,
-    vatNumber: typeof vatNumberSetting === "string" ? vatNumberSetting.trim() || null : null,
+    vatNumber:
+      isVatRegistered && typeof vatNumberSetting === "string"
+        ? vatNumberSetting.trim() || null
+        : null,
   };
 }
 

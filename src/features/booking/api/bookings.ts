@@ -384,7 +384,15 @@ async function enqueueBookingEmails(input: {
     payload: typeof emailPayload;
   }> = [];
 
-  if (input.templateConfirmed !== false && input.patientEmail) {
+  const { data: confirmSetting } = await admin
+    .from("practice_settings")
+    .select("value")
+    .eq("key", "notifications.confirmations_enabled")
+    .maybeSingle();
+  const confirmationsEnabled =
+    confirmSetting?.value === false || confirmSetting?.value === "false" ? false : true;
+
+  if (confirmationsEnabled && input.templateConfirmed !== false && input.patientEmail) {
     rows.push({
       channel: "email",
       template_key: "booking.confirmed",

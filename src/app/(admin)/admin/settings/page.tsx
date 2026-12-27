@@ -3,22 +3,46 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { siteConfig } from "@/config/site";
+import { pricingNotices } from "@/content/pricing";
 import { DEFAULT_BANKING } from "@/features/billing/components/invoice-document";
 import { signOutAction } from "@/features/auth";
 import { getPracticeSetting } from "@/features/practice/api/settings";
+import { AuditLogCard, type AuditLogEntry } from "@/features/practice/components/audit-log-card";
+import { ExtendedSettingsForms } from "@/features/practice/components/extended-settings-forms";
+import {
+  type AdminServiceRow,
+  ServicesSettingsCard,
+} from "@/features/practice/components/services-settings-card";
 import { PracticeSettingsForm } from "@/features/practice/components/settings-form";
 import { listLetterTemplates } from "@/features/clinical-letters/api/letters";
 import { LetterTemplateForm } from "@/features/clinical-letters/components/letter-template-form";
 import { canAuthorClinicalLetters } from "@/features/clinical-letters/lib/auth";
 import { getSessionProfile } from "@/lib/auth/guards";
+import { getResolvedSiteConfig } from "@/lib/site/resolved-config";
+import { createClient } from "@/lib/supabase/server";
 import type { ClinicalLetterType } from "@/features/clinical-letters/types/letter";
 
 function asString(value: unknown, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
 
+function asNumber(value: unknown, fallback: number) {
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function asBoolean(value: unknown, fallback: boolean) {
+  if (typeof value === "boolean") return value;
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return fallback;
+}
+
 export default async function AdminSettingsPage() {
   const profile = await getSessionProfile();
+  const isAdmin = profile?.role === "admin";
+  const supabase = await createClient();
+
   const [
     practiceName,
     contactEmail,
@@ -29,7 +53,22 @@ export default async function AdminSettingsPage() {
     branchCode,
     accountType,
     proofEmail,
+    practiceNumber,
+    ptNumber,
+    vatNumber,
+    vatRegistered,
+    bufferMinutes,
+    holdMinutes,
+    consentHoldMinutes,
+    minLeadHours,
+    maxHorizonDays,
+    remindersEnabled,
+    reminderHoursBefore,
+    confirmationsEnabled,
+    resolvedConfig,
     templatesResult,
+    servicesResult,
+    auditResult,
   ] = await Promise.all([
     getPracticeSetting("practice_name"),
     getPracticeSetting("contact_email"),
@@ -40,17 +79,64 @@ export default async function AdminSettingsPage() {
     getPracticeSetting("banking.branch_code"),
     getPracticeSetting("banking.account_type"),
     getPracticeSetting("banking.proof_email"),
+    getPracticeSetting("practice.number"),
+    getPracticeSetting("practice.pt_number"),
+    getPracticeSetting("practice.vat_number"),
+    getPracticeSetting("practice.vat_registered"),
+    getPracticeSetting("booking.buffer_minutes"),
+    getPracticeSetting("booking.hold_minutes"),
+    getPracticeSetting("booking.consent_hold_minutes"),
+    getPracticeSetting("booking.min_lead_hours"),
+    getPracticeSetting("booking.max_horizon_days"),
+    getPracticeSetting("notifications.reminders_enabled"),
+    getPracticeSetting("notifications.reminder_hours_before"),
+    getPracticeSetting("notifications.confirmations_enabled"),
+    getResolvedSiteConfig(),
     listLetterTemplates(),
+    supabase
+      .from("services")
+      .select("id, name, slug, description, duration_minutes, price_cents, is_bookable_online, is_active")
+      .order("price_cents", { ascending: true }),
+    isAdmin
+      ? supabase
+          .from("audit_logs")
+          .select("id, action, entity_type, entity_id, created_at, profiles(full_name)")
+          .order("created_at", { ascending: false })
+          .limit(50)
+      : Promise.resolve({ data: null }),
   ]);
 
   const canAuthor = profile ? canAuthorClinicalLetters(profile.role) : false;
+  const services: AdminServiceRow[] = (servicesResult.data ?? []).map((s) => ({
+    id: s.id,
+    name: s.name,
+    slug: s.slug,
+    description: s.description,
+    duration_minutes: s.duration_minutes,
+    price_cents: s.price_cents,
+    is_bookable_online: Boolean(s.is_bookable_online),
+    is_active: Boolean(s.is_active),
+  }));
+
+  const auditEntries: AuditLogEntry[] = (auditResult.data ?? []).map((row) => {
+    const actor = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    return {
+      id: row.id,
+      action: row.action,
+      entity_type: row.entity_type,
+      entity_id: row.entity_id,
+      created_at: row.created_at,
+      actor_name: (actor as { full_name?: string | null } | null)?.full_name ?? null,
+    };
+  });
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-2xl font-semibold">Settings</h1>
         <p className="text-sm text-muted-foreground">
-          Practice-wide configuration for branding, contact, invoice banking, and letter templates.
+          Practice-wide configuration for branding, contact, invoice banking, booking rules,
+          services, hours, notifications, and letter templates.
         </p>
       </div>
 
@@ -67,6 +153,33 @@ export default async function AdminSettingsPage() {
           proofEmail: asString(proofEmail, DEFAULT_BANKING.proofEmail),
         }}
       />
+
+      <ExtendedSettingsForms
+        defaults={{
+          practiceNumber: asString(practiceNumber, siteConfig.founder.practiceNumber),
+          ptNumber: asString(ptNumber, ""),
+          vatNumber: asString(vatNumber, ""),
+          notVatRegistered: !asBoolean(vatRegistered, Boolean(asString(vatNumber, ""))),
+          bufferMinutes: asNumber(bufferMinutes, 0),
+          holdMinutes: asNumber(holdMinutes, 10),
+          consentHoldMinutes: asNumber(consentHoldMinutes, 30),
+          minLeadHours: asNumber(minLeadHours, 0),
+          maxHorizonDays: asNumber(maxHorizonDays, 90),
+          hoursSummary: resolvedConfig.hoursSummary,
+          hours: resolvedConfig.hours,
+          remindersEnabled: asBoolean(remindersEnabled, true),
+          reminderHoursBefore: asNumber(reminderHoursBefore, 36),
+          confirmationsEnabled: asBoolean(confirmationsEnabled, true),
+          address: resolvedConfig.address,
+          whatsapp: resolvedConfig.whatsapp,
+          instagramUrl: resolvedConfig.social.instagram,
+          facebookUrl: resolvedConfig.social.facebook,
+          googleReviewUrl: resolvedConfig.social.google,
+          cancellationNotice: resolvedConfig.cancellationPolicy || pricingNotices.cancellation,
+        }}
+      />
+
+      <ServicesSettingsCard services={services} />
 
       {canAuthor ? (
         <section className="space-y-4">
@@ -92,6 +205,8 @@ export default async function AdminSettingsPage() {
           ))}
         </section>
       ) : null}
+
+      {isAdmin ? <AuditLogCard entries={auditEntries} /> : null}
 
       <Card>
         <CardHeader>

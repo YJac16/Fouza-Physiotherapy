@@ -203,3 +203,60 @@ export async function deleteAvailabilityExceptionAction(exceptionId: string) {
   revalidatePath(routes.admin.appointments);
   return { error: null };
 }
+
+export async function blockPracticeWideDateAction(
+  _prev: AvailabilityActionState,
+  formData: FormData,
+): Promise<AvailabilityActionState> {
+  const profile = await requireStaff();
+  const exceptionDate = formData.get("exceptionDate")?.toString().trim() ?? "";
+  const reason = formData.get("reason")?.toString().trim() || "Practice closed / Public holiday";
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(exceptionDate)) {
+    return { error: "Please choose a valid date (YYYY-MM-DD)." };
+  }
+
+  const supabase = await createClient();
+  const { data: practitioners, error: practErr } = await supabase
+    .from("practitioners")
+    .select("id")
+    .eq("is_active", true);
+
+  if (practErr) return { error: practErr.message };
+  if (!practitioners?.length) {
+    return { error: "No active practitioners found to block." };
+  }
+
+  const rows = practitioners.map((p) => ({
+    practitioner_id: p.id,
+    exception_date: exceptionDate,
+    is_available: false,
+    reason,
+    start_time: null,
+    end_time: null,
+  }));
+
+  const { error } = await supabase
+    .from("availability_exceptions")
+    .upsert(rows, { onConflict: "practitioner_id,exception_date" });
+
+  if (error) return { error: error.message };
+
+  await supabase.from("audit_logs").insert({
+    actor_id: profile.id,
+    action: "availability.practice_closure.create",
+    entity_type: "availability_exception",
+    meta: {
+      date: exceptionDate,
+      reason,
+      practitionerCount: practitioners.length,
+    },
+  });
+
+  revalidatePath(routes.admin.availability);
+  revalidatePath(routes.admin.appointments);
+  revalidatePath(routes.booking.root);
+  return {
+    success: `Closed practice on ${exceptionDate} across ${practitioners.length} practitioner(s).`,
+  };
+}

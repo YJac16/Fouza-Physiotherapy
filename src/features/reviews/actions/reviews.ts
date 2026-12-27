@@ -130,6 +130,7 @@ export async function setReviewVisibility(id: string, isVisible: boolean) {
   if (error) return { error: error.message };
   revalidatePath("/");
   revalidatePath("/reviews");
+  revalidatePath("/admin/reviews");
   return { success: true };
 }
 

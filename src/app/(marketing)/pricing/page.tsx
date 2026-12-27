@@ -8,9 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/layout/container";
 import { Typography } from "@/components/ui/typography";
 import { routes } from "@/config/routes";
-import { pricingNotices, pricingPlans } from "@/content/pricing";
+import { type PricingPlan, pricingNotices, pricingPlans } from "@/content/pricing";
+import { isRetiredServiceSlug } from "@/features/booking/lib/eligibility";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { getResolvedSiteConfig } from "@/lib/site/resolved-config";
+import { createClient } from "@/lib/supabase/server";
 import { TrackViewItem } from "@/components/analytics/marketing-tracker";
 
 export const metadata: Metadata = buildMetadata({
@@ -20,13 +23,69 @@ export const metadata: Metadata = buildMetadata({
   path: routes.marketing.pricing,
 });
 
-const notices = [
-  pricingNotices.assessmentOnly,
-  pricingNotices.referralLetter,
-  pricingNotices.cancellation,
-];
+function formatRand(priceCents: number) {
+  return `R${Math.round(priceCents / 100)}`;
+}
 
-export default function PricingPage() {
+function matchStaticPlan(slug: string): PricingPlan | undefined {
+  if (slug.includes("initial")) return pricingPlans.find((p) => p.id === "initial");
+  if (slug.includes("double")) return pricingPlans.find((p) => p.id === "double-follow-up");
+  if (slug.includes("follow")) return pricingPlans.find((p) => p.id === "follow-up");
+  return pricingPlans.find((p) => p.id === slug);
+}
+
+async function loadPricingPlans(): Promise<PricingPlan[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("services")
+      .select("id, slug, name, description, duration_minutes, price_cents, is_bookable_online, is_active")
+      .eq("is_active", true)
+      .eq("is_bookable_online", true)
+      .order("price_cents", { ascending: true });
+
+    if (error || !data?.length) return pricingPlans;
+
+    const visible = data.filter((svc) => !isRetiredServiceSlug(svc.slug));
+    if (!visible.length) return pricingPlans;
+
+    return visible.map((svc) => {
+      const staticMatch = matchStaticPlan(svc.slug);
+      return {
+        id: svc.slug,
+        title: svc.name,
+        price: formatRand(svc.price_cents),
+        period: `${svc.duration_minutes} min`,
+        description:
+          svc.description?.trim() ||
+          staticMatch?.description ||
+          "Evidence-based physiotherapy consultation.",
+        features: staticMatch?.features ?? [
+          "One-on-one physiotherapist care",
+          "Clear explanation of findings",
+          "Personalised exercise plan",
+        ],
+        highlighted: staticMatch?.highlighted,
+        badge: staticMatch?.badge,
+      };
+    });
+  } catch {
+    return pricingPlans;
+  }
+}
+
+export default async function PricingPage() {
+  const [plans, resolvedConfig] = await Promise.all([
+    loadPricingPlans(),
+    getResolvedSiteConfig().catch(() => ({ cancellationPolicy: pricingNotices.cancellation })),
+  ]);
+
+  const notices = [
+    pricingNotices.assessmentOnly,
+    pricingNotices.referralLetter,
+    resolvedConfig.cancellationPolicy || pricingNotices.cancellation,
+  ];
+
   return (
     <>
       <TrackViewItem itemId="pricing" itemName="Pricing" />
@@ -68,7 +127,7 @@ export default function PricingPage() {
       <Section spacing="md">
         <Container>
           <div className="grid gap-6 tablet:grid-cols-2 lg:grid-cols-3">
-            {pricingPlans.map((plan) => (
+            {plans.map((plan) => (
               <PricingCard
                 key={plan.id}
                 title={plan.title}

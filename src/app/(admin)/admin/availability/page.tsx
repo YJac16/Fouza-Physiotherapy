@@ -6,6 +6,7 @@ import {
   BlockDateForm,
   formatDay,
 } from "@/features/booking/components/add-availability-form";
+import { PracticeWideClosureForm } from "@/features/booking/components/practice-closure-form";
 import { loadAvailabilityAdminData } from "@/features/booking/api/availability";
 import { formatClockTime } from "@/features/booking/lib/practitioner-label";
 
@@ -73,6 +74,8 @@ export default async function AdminAvailabilityPage() {
         <AddAvailabilityForm practitioners={practitioners} />
         <BlockDateForm practitioners={practitioners} />
       </div>
+
+      <PracticeWideClosureForm />
 
       <div className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Date exceptions</h2>

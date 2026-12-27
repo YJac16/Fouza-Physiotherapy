@@ -31,8 +31,23 @@ function patientDisplayName(patient: PatientJoin) {
  */
 export async function enqueueAppointmentReminders() {
   const admin = createServiceClient();
+  const { data: notifSettings } = await admin
+    .from("practice_settings")
+    .select("key, value")
+    .in("key", ["notifications.reminders_enabled", "notifications.reminder_hours_before"]);
+
+  const settingsMap = new Map((notifSettings ?? []).map((row) => [row.key, row.value]));
+  const enabledRaw = settingsMap.get("notifications.reminders_enabled");
+  if (enabledRaw === false || enabledRaw === "false") {
+    return { enqueued: 0, processed: 0, skipped: "disabled" as const };
+  }
+
+  const hoursRaw = Number(settingsMap.get("notifications.reminder_hours_before"));
+  const reminderHours =
+    Number.isFinite(hoursRaw) && hoursRaw >= 6 && hoursRaw <= 168 ? Math.floor(hoursRaw) : 36;
+
   const now = new Date();
-  const windowEnd = new Date(now.getTime() + 36 * 60 * 60 * 1000);
+  const windowEnd = new Date(now.getTime() + reminderHours * 60 * 60 * 1000);
 
   const { data: appointments, error } = await admin
     .from("appointments")

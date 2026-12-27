@@ -2,6 +2,8 @@
 const GENERIC_BODIES = [
   "New booking request — open Fouza Admin",
   "Appointment updated",
+  "Appointment updated — open Fouza Admin",
+  "Test alert — Fouza Admin notifications are active",
   "New practice notification — open Fouza Admin",
 ];
 

@@ -1,3 +1,4 @@
+import { queueAdminPush } from "@/lib/push/admin-push";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type {
   ConfirmBookingInput,
@@ -685,6 +686,8 @@ export async function confirmBooking(input: ConfirmBookingInput) {
     magicLink = invite.magicLink;
   }
 
+  queueAdminPush("new_booking");
+
   await enqueueBookingEmails({
     appointmentId: created.appointmentId,
     patientId,
@@ -773,6 +776,8 @@ export async function createStaffAppointment(
     return { error: created.error ?? "Booking failed", appointmentId: null as string | null };
   }
 
+  queueAdminPush("new_booking");
+
   const patientName = `${patient.first_name} ${patient.last_name}`.trim();
   await enqueueBookingEmails({
     appointmentId: created.appointmentId,
@@ -827,6 +832,8 @@ export async function cancelBooking(appointmentId: string, actorId?: string) {
     .update({ status: "cancelled" })
     .eq("id", appointmentId);
   if (error) return { error: error.message };
+
+  queueAdminPush("appointment_updated");
 
   await cancelPendingAppointmentEmails(appointmentId);
 
@@ -914,6 +921,8 @@ export async function updateAppointmentAttendance(
     .eq("id", appointmentId);
   if (error) return { error: error.message };
 
+  queueAdminPush("appointment_updated");
+
   if (actorId) {
     await admin.from("audit_logs").insert({
       actor_id: actorId,
@@ -988,6 +997,8 @@ export async function rescheduleBooking(
     }
     return { error: error.message };
   }
+
+  queueAdminPush("appointment_updated");
 
   await cancelPendingAppointmentEmails(appointment.id);
 

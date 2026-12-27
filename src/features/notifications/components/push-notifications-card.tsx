@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   removeAdminPushSubscriptionAction,
   saveAdminPushSubscriptionAction,
+  sendTestAdminPushAction,
 } from "@/features/notifications/actions/push";
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -135,9 +136,25 @@ export function PushNotificationsCard() {
           />
         </div>
         {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
-        <Button type="button" variant="outline" disabled={busy} onClick={() => (enabled ? void disablePush() : void enablePush())}>
-          {enabled ? "Turn off push alerts" : "Turn on push alerts"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={busy} onClick={() => (enabled ? void disablePush() : void enablePush())}>
+            {enabled ? "Turn off push alerts" : "Turn on push alerts"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void sendTestAdminPushAction()
+                .then((result) => setMessage(result.message))
+                .catch(() => setMessage("The test alert could not be sent."))
+                .finally(() => setBusy(false));
+            }}
+          >
+            Send test alert
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

@@ -1,3 +1,4 @@
+import { AdminServiceWorker } from "@/components/admin/admin-service-worker";
 import { AdminShell } from "@/components/layout/admin-shell";
 import { requireStaff } from "@/lib/auth/guards";
 import { routes } from "@/config/routes";
@@ -30,6 +31,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
       <>
         <AppleCapableMeta />
+        <AdminServiceWorker />
         {children}
       </>
     );
@@ -41,6 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <>
       <AppleCapableMeta />
+      <AdminServiceWorker />
       <AdminShell userName={userName} role={profile.role}>
         {children}
       </AdminShell>

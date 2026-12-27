@@ -70,6 +70,9 @@ export async function middleware(request: NextRequest) {
 
   const { user, supabaseResponse, supabase } = await updateSession(request);
   const { pathname } = request.nextUrl;
+  if (pathname === "/admin/sw.js") {
+    return supabaseResponse;
+  }
 
   const isPatientLogin = isUnder(pathname, patientLoginPath);
   const isAdminLogin = isUnder(pathname, adminLoginPath);

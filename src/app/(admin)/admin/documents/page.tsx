@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/shared/states";
 import { DocumentCard } from "@/components/patient/cards";
 import { Button } from "@/components/ui/button";
+import { MediaCaptureCard } from "@/features/documents/components/media-capture-card";
 import { RegisterDocumentForm } from "@/features/documents/components/register-document-form";
 import { requireStaff } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
@@ -67,6 +68,13 @@ export default async function AdminDocumentsPage() {
           ))}
         </div>
       )}
+
+      <MediaCaptureCard
+        patients={(patients ?? []).map((patient) => ({
+          id: patient.id,
+          label: `${patient.first_name} ${patient.last_name}`,
+        }))}
+      />
 
       <RegisterDocumentForm
         patients={(patients ?? []).map((patient) => ({

@@ -338,7 +338,7 @@ export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettings
                 {defaults.hours.map((row) => (
                   <div
                     key={row.day}
-                    className="grid grid-cols-1 items-center gap-2 p-3 sm:grid-cols-[120px_1fr_1fr_auto]"
+                    className="grid grid-cols-1 items-center gap-2 p-3 md:grid-cols-[120px_1fr_1fr_auto]"
                   >
                     <span className="text-sm font-medium">{row.day}</span>
                     <Input

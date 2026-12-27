@@ -60,7 +60,7 @@ export function PushNotificationsCard() {
         setMessage("Notification permission was not granted. You can allow it in the browser or device settings.");
         return;
       }
-      const reg = await navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin" });
+      const reg = await navigator.serviceWorker.register("/admin-sw.js", { scope: "/admin" });
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(vapid),

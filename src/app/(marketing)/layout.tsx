@@ -1,6 +1,5 @@
 import { SiteShell } from "@/components/layout/site-shell";
 import { StickyBookBar } from "@/components/shared/sticky-book-bar";
-import { InstallHint } from "@/components/pwa/install-hint";
 import { AnalyticsConsentBanner } from "@/components/analytics/consent-banner";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { MarketingTracker } from "@/components/analytics/marketing-tracker";
@@ -19,7 +18,6 @@ export default async function MarketingLayout({
     <SiteShell auth={auth}>
       <GoogleAnalytics />
       <MarketingTracker />
-      <InstallHint />
       <JsonLd data={medicalBusinessJsonLd()} />
       <div id="main-content">{children}</div>
       <StickyBookBar />

@@ -34,17 +34,10 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    title: siteConfig.practiceName,
-    statusBarStyle: "default",
-  },
+  // No manifest / appleWebApp here: the public website must not be installable.
+  // Only the patient portal (/portal) and admin portal (/admin) layouts set them.
   formatDetection: {
     telephone: false,
-  },
-  other: {
-    "mobile-web-app-capable": "yes",
   },
   icons: {
     icon: [

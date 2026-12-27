@@ -71,6 +71,12 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        source: "/manifests/:file*.webmanifest",
+        headers: [
+          { key: "Content-Type", value: "application/manifest+json" },
+        ],
+      },
     ];
   },
 };

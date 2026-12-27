@@ -30,7 +30,7 @@ export async function getSessionProfile(): Promise<Profile | null> {
   return data;
 }
 
-export async function requireUser(redirectTo = "/login") {
+export async function requireUser(redirectTo = "/portal/login") {
   const profile = await getSessionProfile();
   if (!profile) {
     redirect(`${redirectTo}?redirectTo=/portal`);
@@ -38,7 +38,7 @@ export async function requireUser(redirectTo = "/login") {
   return profile;
 }
 
-export async function requireStaff(redirectTo = "/login") {
+export async function requireStaff(redirectTo = "/admin/login") {
   const profile = await requireUser(redirectTo);
   if (!STAFF_ROLES.includes(profile.role)) {
     redirect("/portal");
@@ -46,7 +46,7 @@ export async function requireStaff(redirectTo = "/login") {
   return profile;
 }
 
-export async function requireRole(roles: AppRole[], redirectTo = "/login") {
+export async function requireRole(roles: AppRole[], redirectTo = "/admin/login") {
   const profile = await requireUser(redirectTo);
   if (!roles.includes(profile.role)) {
     redirect(STAFF_ROLES.includes(profile.role) ? "/admin" : "/portal");

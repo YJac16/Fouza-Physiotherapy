@@ -10,6 +10,11 @@ import type { AppRole } from "@/types/auth";
  * /portal/*  → authenticated + patient or staff
  * Auth pages → redirect to role home if already authenticated
  *
+ * Signed-out visitors to /portal/* are sent to the patient login (/portal/login)
+ * and signed-out visitors to /admin/* to the staff login (/admin/login), so each
+ * installed portal web app (scope /portal or /admin) stays on its own login.
+ * The shared /login page still works for both.
+ *
  * Public: marketing, booking, blog, auth callback
  */
 
@@ -17,7 +22,16 @@ const ADMIN_ROLES: AppRole[] = ["admin", "practitioner", "receptionist"];
 
 const protectedAdminPrefix = "/admin";
 const protectedPortalPrefix = "/portal";
-const authPages = ["/login", "/register", "/forgot-password", "/reset-password"];
+const patientLoginPath = "/portal/login";
+const adminLoginPath = "/admin/login";
+const authPages = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  patientLoginPath,
+  adminLoginPath,
+];
 
 function isSupabaseConfigured() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,23 +49,40 @@ function homeForRole(role: AppRole) {
   return "/portal";
 }
 
+function isUnder(pathname: string, prefix: string) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+const PATHNAME_HEADER = "x-fouza-pathname";
+
 export async function middleware(request: NextRequest) {
+  // Expose the request path to server layouts (used to render /portal/login and
+  // /admin/login signed out inside their portal layouts). Always overwrite so a
+  // client cannot spoof it.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(PATHNAME_HEADER, request.nextUrl.pathname);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
+
+  request.headers.set(PATHNAME_HEADER, request.nextUrl.pathname);
 
   const { user, supabaseResponse, supabase } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  const isAdminRoute = pathname.startsWith(protectedAdminPrefix);
-  const isPortalRoute = pathname.startsWith(protectedPortalPrefix);
+  const isPatientLogin = isUnder(pathname, patientLoginPath);
+  const isAdminLogin = isUnder(pathname, adminLoginPath);
+  const isAdminRoute = isUnder(pathname, protectedAdminPrefix) && !isAdminLogin;
+  const isPortalRoute = isUnder(pathname, protectedPortalPrefix) && !isPatientLogin;
   const isAuthPage = authPages.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
 
   if (!user && (isAdminRoute || isPortalRoute)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = isAdminRoute ? adminLoginPath : patientLoginPath;
+    url.search = "";
     url.searchParams.set("redirectTo", pathname);
     return NextResponse.redirect(url);
   }
@@ -91,7 +122,7 @@ export async function middleware(request: NextRequest) {
 
     if (isPortalRoute && role !== "patient" && !ADMIN_ROLES.includes(role)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/login";
+      url.pathname = patientLoginPath;
       return NextResponse.redirect(url);
     }
   }

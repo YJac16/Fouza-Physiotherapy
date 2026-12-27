@@ -159,10 +159,6 @@ export function Footer({ className, showNewsletter = true }: FooterProps) {
             <p>
               © {year} {siteConfig.practiceName}. All rights reserved.
             </p>
-            <p>
-              Add to Home Screen: iPhone Share → Add to Home Screen · Android/Chrome menu → Install
-              app
-            </p>
           </div>
           <div className="flex items-center gap-4 text-xs">
             <Link

@@ -9,6 +9,7 @@ import { Typography } from "@/components/ui/typography";
 import { routes } from "@/config/routes";
 import { siteConfig, telHref } from "@/config/site";
 import { BookingWizard, listBookableCatalog } from "@/features/booking";
+import { getPracticeSetting } from "@/features/practice/api/settings";
 import { loadBookingConsentFormsAction } from "@/features/booking/actions/booking";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -111,7 +112,17 @@ function AlternativeContactSection() {
   );
 }
 
+function settingIsOff(value: unknown) {
+  return value === false || value === "false";
+}
+
 export default async function BookPage() {
+  const [onlineEnabledRaw, newPatientEnabledRaw] = await Promise.all([
+    getPracticeSetting("booking.online_enabled").catch(() => null),
+    getPracticeSetting("booking.new_patient_online_enabled").catch(() => null),
+  ]);
+  const onlineBookingOff = settingIsOff(onlineEnabledRaw);
+
   let catalogAvailable = false;
   let services: Awaited<ReturnType<typeof listBookableCatalog>>["services"] = [];
   let practitioners: Awaited<ReturnType<typeof listBookableCatalog>>["practitioners"] = [];
@@ -136,6 +147,13 @@ export default async function BookPage() {
   } catch {
     catalogAvailable = false;
   }
+
+  if (onlineBookingOff) catalogAvailable = false;
+  const newPatientBookingOff = settingIsOff(newPatientEnabledRaw);
+  const visitorCanBookFollowUps = Boolean(
+    patientContext?.canBookFollowUps || bookablePatients.some((p) => p.canBookFollowUps),
+  );
+  if (newPatientBookingOff && !visitorCanBookFollowUps) catalogAvailable = false;
 
   return (
     <>

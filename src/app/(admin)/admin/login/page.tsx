@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { ThemeModeSwitch } from "@/components/shared/theme-mode-switch";
 import { LoginForm } from "@/features/auth";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -30,7 +31,10 @@ export default async function AdminPortalLoginPage({
       : undefined;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-clinic-mist px-4 py-10">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-clinic-mist px-4 py-10">
+      <div className="absolute right-3 top-3 sm:right-6 sm:top-6">
+        <ThemeModeSwitch />
+      </div>
       <Link
         href={routes.marketing.home}
         className="mb-6 font-display text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-primary"

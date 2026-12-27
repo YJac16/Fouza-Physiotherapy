@@ -14,6 +14,9 @@ import {
   ServicesSettingsCard,
 } from "@/features/practice/components/services-settings-card";
 import { PracticeSettingsForm } from "@/features/practice/components/settings-form";
+import { SettingsTabs } from "@/features/practice/components/settings-tabs";
+import { ThemeModeSwitch } from "@/components/shared/theme-mode-switch";
+import { PushNotificationsCard } from "@/features/notifications/components/push-notifications-card";
 import { listLetterTemplates } from "@/features/clinical-letters/api/letters";
 import { LetterTemplateForm } from "@/features/clinical-letters/components/letter-template-form";
 import { canAuthorClinicalLetters } from "@/features/clinical-letters/lib/auth";
@@ -65,6 +68,8 @@ export default async function AdminSettingsPage() {
     remindersEnabled,
     reminderHoursBefore,
     confirmationsEnabled,
+    onlineBookingEnabled,
+    newPatientBookingEnabled,
     resolvedConfig,
     templatesResult,
     servicesResult,
@@ -91,6 +96,8 @@ export default async function AdminSettingsPage() {
     getPracticeSetting("notifications.reminders_enabled"),
     getPracticeSetting("notifications.reminder_hours_before"),
     getPracticeSetting("notifications.confirmations_enabled"),
+    getPracticeSetting("booking.online_enabled"),
+    getPracticeSetting("booking.new_patient_online_enabled"),
     getResolvedSiteConfig(),
     listLetterTemplates(),
     supabase
@@ -131,96 +138,150 @@ export default async function AdminSettingsPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-semibold">Settings</h1>
         <p className="text-sm text-muted-foreground">
-          Practice-wide configuration for branding, contact, invoice banking, booking rules,
-          services, hours, notifications, and letter templates.
+          Customisation, booking switches, appearance, services, and practice details.
         </p>
       </div>
 
-      <PracticeSettingsForm
-        defaults={{
-          practiceName: asString(practiceName, siteConfig.practiceName),
-          contactEmail: asString(contactEmail, siteConfig.email),
-          contactPhone: asString(contactPhone, siteConfig.phoneDisplay),
-          bankName: asString(bankName, DEFAULT_BANKING.bankName),
-          accountName: asString(accountName, DEFAULT_BANKING.accountName),
-          accountNumber: asString(accountNumber, DEFAULT_BANKING.accountNumber),
-          branchCode: asString(branchCode, DEFAULT_BANKING.branchCode),
-          accountType: asString(accountType, DEFAULT_BANKING.accountType),
-          proofEmail: asString(proofEmail, DEFAULT_BANKING.proofEmail),
-        }}
+      <SettingsTabs
+        tabs={[
+          {
+            id: "customisation",
+            label: "Customisation",
+            content: (
+              <ExtendedSettingsForms
+                defaults={{
+                  practiceNumber: asString(practiceNumber, siteConfig.founder.practiceNumber),
+                  ptNumber: asString(ptNumber, ""),
+                  vatNumber: asString(vatNumber, ""),
+                  notVatRegistered: !asBoolean(vatRegistered, Boolean(asString(vatNumber, ""))),
+                  bufferMinutes: asNumber(bufferMinutes, 0),
+                  holdMinutes: asNumber(holdMinutes, 10),
+                  consentHoldMinutes: asNumber(consentHoldMinutes, 30),
+                  minLeadHours: asNumber(minLeadHours, 0),
+                  maxHorizonDays: asNumber(maxHorizonDays, 90),
+                  hoursSummary: resolvedConfig.hoursSummary,
+                  hours: resolvedConfig.hours,
+                  remindersEnabled: asBoolean(remindersEnabled, true),
+                  reminderHoursBefore: asNumber(reminderHoursBefore, 36),
+                  confirmationsEnabled: asBoolean(confirmationsEnabled, true),
+                  address: resolvedConfig.address,
+                  whatsapp: resolvedConfig.whatsapp,
+                  instagramUrl: resolvedConfig.social.instagram,
+                  facebookUrl: resolvedConfig.social.facebook,
+                  googleReviewUrl: resolvedConfig.social.google,
+                  cancellationNotice: resolvedConfig.cancellationPolicy || pricingNotices.cancellation,
+                  onlineBookingEnabled: asBoolean(onlineBookingEnabled, true),
+                  newPatientBookingEnabled: asBoolean(newPatientBookingEnabled, true),
+                }}
+              />
+            ),
+          },
+          {
+            id: "appearance",
+            label: "Appearance",
+            content: (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-h5">Light / Dark / System</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Choose how Fouza Admin looks on this device. The same choice applies on the public site and patient portal.
+                  </p>
+                  <ThemeModeSwitch />
+                </CardContent>
+              </Card>
+            ),
+          },
+          {
+            id: "push",
+            label: "Push alerts",
+            content: <PushNotificationsCard />,
+          },
+          {
+            id: "services",
+            label: "Services",
+            content: <ServicesSettingsCard services={services} />,
+          },
+          {
+            id: "practice",
+            label: "Practice",
+            content: (
+              <PracticeSettingsForm
+                defaults={{
+                  practiceName: asString(practiceName, siteConfig.practiceName),
+                  contactEmail: asString(contactEmail, siteConfig.email),
+                  contactPhone: asString(contactPhone, siteConfig.phoneDisplay),
+                  bankName: asString(bankName, DEFAULT_BANKING.bankName),
+                  accountName: asString(accountName, DEFAULT_BANKING.accountName),
+                  accountNumber: asString(accountNumber, DEFAULT_BANKING.accountNumber),
+                  branchCode: asString(branchCode, DEFAULT_BANKING.branchCode),
+                  accountType: asString(accountType, DEFAULT_BANKING.accountType),
+                  proofEmail: asString(proofEmail, DEFAULT_BANKING.proofEmail),
+                }}
+              />
+            ),
+          },
+          ...(canAuthor
+            ? [
+                {
+                  id: "letters",
+                  label: "Letters",
+                  content: (
+                    <section className="space-y-4">
+                      <div>
+                        <h2 className="font-display text-xl font-semibold">Letter templates</h2>
+                        <p className="text-sm text-muted-foreground">
+                          Default wording for new proof of attendance and referral letters. Each letter can still be
+                          edited before it is signed.
+                        </p>
+                      </div>
+                      {(templatesResult.data ?? []).map((template) => (
+                        <LetterTemplateForm
+                          key={template.letter_type}
+                          letterType={template.letter_type as ClinicalLetterType}
+                          defaults={{
+                            title: template.title,
+                            body: template.body,
+                            physiotherapistName: template.physiotherapist_name,
+                            qualifications: template.qualifications,
+                            contact: template.contact,
+                          }}
+                        />
+                      ))}
+                    </section>
+                  ),
+                },
+              ]
+            : []),
+          ...(isAdmin
+            ? [{ id: "audit", label: "Audit log", content: <AuditLogCard entries={auditEntries} /> }]
+            : []),
+          {
+            id: "account",
+            label: "Account",
+            content: (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-h5">Account</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form action={signOutAction}>
+                    <Button type="submit" variant="outline">
+                      <LogOut className="size-4" aria-hidden />
+                      Sign out
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            ),
+          },
+        ]}
       />
-
-      <ExtendedSettingsForms
-        defaults={{
-          practiceNumber: asString(practiceNumber, siteConfig.founder.practiceNumber),
-          ptNumber: asString(ptNumber, ""),
-          vatNumber: asString(vatNumber, ""),
-          notVatRegistered: !asBoolean(vatRegistered, Boolean(asString(vatNumber, ""))),
-          bufferMinutes: asNumber(bufferMinutes, 0),
-          holdMinutes: asNumber(holdMinutes, 10),
-          consentHoldMinutes: asNumber(consentHoldMinutes, 30),
-          minLeadHours: asNumber(minLeadHours, 0),
-          maxHorizonDays: asNumber(maxHorizonDays, 90),
-          hoursSummary: resolvedConfig.hoursSummary,
-          hours: resolvedConfig.hours,
-          remindersEnabled: asBoolean(remindersEnabled, true),
-          reminderHoursBefore: asNumber(reminderHoursBefore, 36),
-          confirmationsEnabled: asBoolean(confirmationsEnabled, true),
-          address: resolvedConfig.address,
-          whatsapp: resolvedConfig.whatsapp,
-          instagramUrl: resolvedConfig.social.instagram,
-          facebookUrl: resolvedConfig.social.facebook,
-          googleReviewUrl: resolvedConfig.social.google,
-          cancellationNotice: resolvedConfig.cancellationPolicy || pricingNotices.cancellation,
-        }}
-      />
-
-      <ServicesSettingsCard services={services} />
-
-      {canAuthor ? (
-        <section className="space-y-4">
-          <div>
-            <h2 className="font-display text-xl font-semibold">Letter templates</h2>
-            <p className="text-sm text-muted-foreground">
-              Default wording for new proof of attendance and referral letters. Each letter can still be
-              edited before it is signed.
-            </p>
-          </div>
-          {(templatesResult.data ?? []).map((template) => (
-            <LetterTemplateForm
-              key={template.letter_type}
-              letterType={template.letter_type as ClinicalLetterType}
-              defaults={{
-                title: template.title,
-                body: template.body,
-                physiotherapistName: template.physiotherapist_name,
-                qualifications: template.qualifications,
-                contact: template.contact,
-              }}
-            />
-          ))}
-        </section>
-      ) : null}
-
-      {isAdmin ? <AuditLogCard entries={auditEntries} /> : null}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-h5">Account</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form action={signOutAction}>
-            <Button type="submit" variant="outline">
-              <LogOut className="size-4" aria-hidden />
-              Sign out
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
     </div>
   );
 }

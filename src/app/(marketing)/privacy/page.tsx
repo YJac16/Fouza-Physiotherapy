@@ -190,6 +190,16 @@ export default function PrivacyPage() {
 
             <PolicySection title="9. Cookies and website analytics">
               <p>
+                <strong>Cookieless practice visit counters:</strong> On our public website and
+                online booking pages, we also count anonymous daily totals for page visits, public
+                contact button taps (such as Book, WhatsApp, Call, Email, and Map), and anonymous
+                booking-step completion counts. These counters do not set cookies or browser
+                storage, do not record IP addresses, device fingerprints, visitor IDs, booking
+                references, or form contents, and never run inside the staff admin or patient
+                portal. Daily totals cannot be linked to any person or patient record and are kept
+                for 12 to 24 months to help us improve our website and booking flow under POPIA.
+              </p>
+              <p>
                 The website can work without analytics cookies. If you accept, we load Google
                 Analytics 4 to measure anonymous page views and marketing actions such as Book,
                 WhatsApp, phone, email, and contact-form clicks.

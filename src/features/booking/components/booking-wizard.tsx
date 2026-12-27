@@ -13,6 +13,7 @@ import {
   TreatmentCard,
 } from "@/components/booking";
 import { TrackBookingStarted } from "@/components/analytics/marketing-tracker";
+import { bookingStepEvent, sendFirstPartyEvent } from "@/lib/analytics/first-party";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
@@ -158,6 +159,13 @@ export function BookingWizard({
     Boolean(selectedPatient?.canBookFollowUps),
   );
   const [step, setStep] = useState(1);
+  const trackedStepsRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (trackedStepsRef.current.has(step)) return;
+    trackedStepsRef.current.add(step);
+    const evt = bookingStepEvent(step);
+    if (evt) sendFirstPartyEvent({ event: evt, path: "/book" });
+  }, [step]);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [practitionerId, setPractitionerId] = useState<string | null>(null);
   const [date, setDate] = useState("");

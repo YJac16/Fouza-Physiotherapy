@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { sendFirstPartyEvent } from "@/lib/analytics/first-party";
 import { trackEvent } from "@/lib/analytics/gtag";
 
 function locationFrom(el: HTMLElement) {
@@ -16,6 +17,10 @@ function closestAnchor(target: EventTarget | null) {
   return target.closest("a");
 }
 
+function currentPath() {
+  return typeof window !== "undefined" ? window.location.pathname : "/";
+}
+
 export function MarketingTracker() {
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -23,22 +28,27 @@ export function MarketingTracker() {
       if (!anchor) return;
       const href = anchor.getAttribute("href") ?? "";
       const location = locationFrom(anchor);
+      const path = currentPath();
 
       if (href.startsWith("tel:")) {
         trackEvent("phone_click", { location });
+        sendFirstPartyEvent({ event: "cta_phone", path, dimension: `cta:${location}` });
         return;
       }
       if (href.startsWith("mailto:")) {
         trackEvent("email_click", { location });
+        sendFirstPartyEvent({ event: "cta_email", path, dimension: `cta:${location}` });
         return;
       }
       if (href.includes("wa.me") || href.includes("whatsapp")) {
         trackEvent("whatsapp_click", { location });
         trackEvent("generate_lead", { method: "whatsapp", location });
+        sendFirstPartyEvent({ event: "cta_whatsapp", path, dimension: `cta:${location}` });
         return;
       }
       if (href.includes("google.com/maps") || href.includes("maps.google") || href.includes("place_id")) {
         trackEvent("map_click", { location });
+        sendFirstPartyEvent({ event: "cta_map", path, dimension: `cta:${location}` });
         return;
       }
       if (href === "/book" || href.startsWith("/book?")) {
@@ -53,6 +63,7 @@ export function MarketingTracker() {
         }
         trackEvent("book_click", { location });
         trackEvent("generate_lead", { method: "book", location });
+        sendFirstPartyEvent({ event: "cta_book", path, dimension: `cta:${location}` });
       }
     }
 
@@ -92,6 +103,8 @@ export function TrackBookingCompleted({ transactionId }: { transactionId?: strin
       currency: "ZAR",
       ...(transactionId ? { transaction_id: transactionId } : {}),
     });
+    // First-party counter NEVER receives transactionId or booking reference.
+    sendFirstPartyEvent({ event: "book_completed", path: "/book/success" });
   }, [transactionId]);
   return null;
 }

@@ -8,7 +8,8 @@ import {
   type ActivityItem,
 } from "@/components/admin/cards";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SevenDayStrip } from "@/components/analytics/charts/seven-day-strip";
+import { getDashboardSevenDayStrip } from "@/features/analytics/api/charts";
 import { EmptyState } from "@/components/shared/states";
 import { AppointmentActions } from "@/features/booking";
 import {
@@ -34,7 +35,15 @@ const apptStatusMap: Record<
 
 export default async function AdminDashboardPage() {
   await requireStaff();
-  const metrics = await getDashboardMetrics();
+  const [metrics, sevenDayStrip] = await Promise.all([
+    getDashboardMetrics(),
+    getDashboardSevenDayStrip().catch(() => ({
+      webAnalyticsReady: false,
+      totalVisits: 0,
+      totalBookings: 0,
+      points: [],
+    })),
+  ]);
   const supabase = await createClient();
   const today = toDateKey(new Date());
   const dayStart = startOfSastDay(today).toISOString();
@@ -188,20 +197,7 @@ export default async function AdminDashboardPage() {
             </div>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-h5">Cash collected</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Daily cash, invoiced, and outstanding totals are on Analytics. Charts come in a
-                later phase — these cards are the source of truth for now.
-              </p>
-              <Button asChild variant="outline" size="sm" className="mt-4 min-h-11">
-                <Link href={routes.admin.analytics}>Open analytics</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <SevenDayStrip data={sevenDayStrip} />
         </section>
 
         <section>

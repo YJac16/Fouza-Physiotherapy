@@ -23,7 +23,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
+import { AdminNotificationBell } from "@/components/admin/notification-bell";
 import { FouzaInstallBanner } from "@/components/hub/fouza-install-banner";
+import { ThemeModeSwitch } from "@/components/shared/theme-mode-switch";
 import {
   FOUZA_APP_NAMES,
   FOUZA_BRAND_MARK_SRC,
@@ -110,14 +112,14 @@ export function AdminSidebar({
     <aside
       aria-label="Fouza admin navigation"
       className={cn(
-        "flex h-full w-[264px] flex-col border-r border-[#D4E6E8] bg-white px-3.5 py-4 print:hidden",
+        "flex h-full w-[264px] flex-col border-r border-border bg-card px-3.5 py-4 print:hidden",
         className,
       )}
     >
       <Link
         href={routes.admin.root}
         onClick={onNavigate}
-        className="mb-3 flex items-center gap-3 border-b border-[#D4E6E8] px-2 pb-4"
+        className="mb-3 flex items-center gap-3 border-b border-border px-2 pb-4"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -125,7 +127,7 @@ export function AdminSidebar({
           alt="Fouza Physiotherapy"
           className="h-10 w-[33px] shrink-0 object-contain"
         />
-        <span className="truncate text-sm font-semibold text-[#2F3436]">
+        <span className="truncate text-sm font-semibold text-foreground">
           Admin
         </span>
       </Link>
@@ -136,7 +138,7 @@ export function AdminSidebar({
           if (!items.length) return null;
           return (
             <div key={grp} className="pb-1">
-              <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-[#54585A]">
+              <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {grp}
               </p>
               {items.map((item) => {
@@ -151,8 +153,8 @@ export function AdminSidebar({
                     className={cn(
                       "fouza-hub-tap relative flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-semibold",
                       active
-                        ? "bg-[#E1EEF0] text-[#1B6670] before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-full before:bg-[#1B6670]"
-                        : "text-[#54585A] hover:bg-[#F2FAFB] hover:text-[#2F3436]",
+                        ? "bg-accent-soft text-accent-soft-foreground before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-full before:bg-[#1B6670]"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                     )}
                   >
                     <Icon className="size-4 shrink-0" aria-hidden />
@@ -165,7 +167,7 @@ export function AdminSidebar({
         })}
       </nav>
 
-      <div className="mt-3 flex items-center gap-2.5 border-t border-[#D4E6E8] px-2 pt-3">
+      <div className="mt-3 flex items-center gap-2.5 border-t border-border px-2 pt-3">
         <span
           aria-hidden="true"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1B6670] text-xs font-bold text-white"
@@ -173,8 +175,8 @@ export function AdminSidebar({
           {initials}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-[#2F3436]">{userName}</p>
-          <p className="truncate text-xs capitalize text-[#54585A]">
+          <p className="truncate text-sm font-bold text-foreground">{userName}</p>
+          <p className="truncate text-xs capitalize text-muted-foreground">
             {role ?? "Staff"}
           </p>
         </div>
@@ -183,7 +185,7 @@ export function AdminSidebar({
             type="submit"
             aria-label="Sign out"
             title="Sign out"
-            className="fouza-hub-tap flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#54585A] hover:bg-[#F2FAFB] hover:text-[#2F3436]"
+            className="fouza-hub-tap flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <LogOut className="size-4" aria-hidden />
           </button>
@@ -250,7 +252,7 @@ export function AdminShell({
   }, [moreOpen]);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FBFDFD] text-[#2F3436] lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:grid-rows-[64px_1fr]">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:grid-rows-[64px_1fr]">
       {/* Desktop grouped sidebar (>=1024px) */}
       <div className="hidden lg:row-span-2 lg:block">
         <AdminSidebar
@@ -261,24 +263,19 @@ export function AdminShell({
       </div>
 
       {/* Desktop sticky top bar (>=1024px) */}
-      <div className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:items-center lg:gap-3 lg:border-b lg:border-[#D4E6E8] lg:bg-white/95 lg:px-8 lg:backdrop-blur-md print:hidden">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6F7] px-3 py-1.5 text-xs font-semibold text-[#1B6670]">
+      <div className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:items-center lg:gap-3 lg:border-b lg:border-border lg:bg-card/95 lg:px-8 lg:backdrop-blur-md print:hidden">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-accent-soft-foreground">
           <Shield className="size-3.5" aria-hidden />
           <span>{FOUZA_HUB_HOSTS.admin}</span>
         </span>
         <div className="flex-1" />
-        <Link
-          href={routes.admin.notifications}
-          aria-label="Notifications"
-          className="fouza-hub-tap flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#D4E6E8] bg-white text-[#2F3436] hover:bg-[#F2FAFB]"
-        >
-          <Bell className="size-4" aria-hidden />
-        </Link>
-        <span className="text-sm font-semibold text-[#2F3436]">{userName}</span>
+        <ThemeModeSwitch />
+        <AdminNotificationBell />
+        <span className="text-sm font-semibold text-foreground">{userName}</span>
       </div>
 
       {/* Mobile sticky top bar (<1024px) */}
-      <header className="sticky top-0 z-30 flex min-h-[60px] items-center gap-2.5 border-b border-[#D4E6E8] bg-white/95 px-3 py-1.5 backdrop-blur-md lg:hidden print:hidden">
+      <header className="sticky top-0 z-30 flex min-h-[60px] items-center gap-2.5 border-b border-border bg-card/95 px-3 py-1.5 backdrop-blur-md lg:hidden print:hidden">
         <Link
           href={routes.admin.root}
           className="flex min-h-[44px] items-center gap-2.5"
@@ -289,18 +286,13 @@ export function AdminShell({
             alt="Fouza Physiotherapy"
             className="h-9 w-[29px] shrink-0 object-contain"
           />
-          <span className="truncate text-sm font-semibold text-[#2F3436]">
+          <span className="truncate text-sm font-semibold text-foreground">
             Admin
           </span>
         </Link>
         <div className="flex-1" />
-        <Link
-          href={routes.admin.notifications}
-          aria-label="Notifications"
-          className="fouza-hub-tap flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#D4E6E8] bg-white text-[#2F3436]"
-        >
-          <Bell className="size-4" aria-hidden />
-        </Link>
+        <ThemeModeSwitch compact />
+        <AdminNotificationBell />
         <span
           aria-label={`Signed in as ${userName}`}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1B6670] text-xs font-bold text-white"
@@ -322,7 +314,7 @@ export function AdminShell({
       {/* Mobile fixed bottom tab bar with sliding pill (<1024px) */}
       <nav
         aria-label="Fouza admin tabs"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#D4E6E8] bg-white/95 px-1 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md lg:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-1 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md lg:hidden print:hidden"
       >
         <div className="relative grid grid-cols-5">
           <div
@@ -330,7 +322,7 @@ export function AdminShell({
             className="fouza-hub-pill pointer-events-none absolute top-1 left-0 flex w-1/5 justify-center"
             style={{ transform: `translateX(${pillIndex * 100}%)` }}
           >
-            <div className="h-[30px] w-14 rounded-full bg-[#E1EEF0]" />
+            <div className="h-[30px] w-14 rounded-full bg-accent-soft" />
           </div>
 
           {adminPrimaryTabs.map((tab) => {
@@ -344,7 +336,7 @@ export function AdminShell({
                 onClick={() => setMoreOpen(false)}
                 className={cn(
                   "fouza-hub-tap relative z-10 flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold",
-                  active ? "text-[#1B6670]" : "text-[#54585A]",
+                  active ? "text-accent-soft-foreground" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-5" aria-hidden />
@@ -360,7 +352,7 @@ export function AdminShell({
             onClick={() => setMoreOpen((v) => !v)}
             className={cn(
               "fouza-hub-tap relative z-10 flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold",
-              moreOpen || onMoreRoute ? "text-[#1B6670]" : "text-[#54585A]",
+              moreOpen || onMoreRoute ? "text-accent-soft-foreground" : "text-muted-foreground",
             )}
           >
             <MoreHorizontal className="size-5" aria-hidden />
@@ -386,7 +378,7 @@ export function AdminShell({
         aria-modal="true"
         aria-label="More admin navigation"
         className={cn(
-          "fouza-hub-sheet fixed inset-x-0 bottom-0 z-[51] max-h-[85vh] overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(18px+env(safe-area-inset-bottom))] pt-2.5 shadow-2xl lg:hidden print:hidden",
+          "fouza-hub-sheet fixed inset-x-0 bottom-0 z-[51] max-h-[85vh] overflow-y-auto rounded-t-[22px] bg-card px-4 pb-[calc(18px+env(safe-area-inset-bottom))] pt-2.5 shadow-2xl lg:hidden print:hidden",
           moreOpen
             ? "visible translate-y-0"
             : "invisible pointer-events-none translate-y-[105%]",
@@ -397,13 +389,13 @@ export function AdminShell({
           aria-hidden="true"
         />
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[#2F3436]">More</h2>
+          <h2 className="text-lg font-bold text-foreground">More</h2>
           <button
             ref={closeBtnRef}
             type="button"
             onClick={() => setMoreOpen(false)}
             aria-label="Close menu"
-            className="fouza-hub-tap flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#54585A] hover:bg-[#F2FAFB]"
+            className="fouza-hub-tap flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary"
           >
             <X className="size-5" aria-hidden />
           </button>
@@ -414,7 +406,7 @@ export function AdminShell({
             if (!items.length) return null;
             return (
               <div key={grp}>
-                <p className="px-2 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-[#54585A]">
+                <p className="px-2 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {grp}
                 </p>
                 {items.map((item) => {
@@ -429,11 +421,11 @@ export function AdminShell({
                       className={cn(
                         "fouza-hub-tap flex min-h-[52px] items-center gap-3 rounded-xl px-3 text-sm font-semibold",
                         active
-                          ? "bg-[#E1EEF0] text-[#1B6670]"
-                          : "text-[#2F3436] hover:bg-[#F2FAFB]",
+                          ? "bg-accent-soft text-accent-soft-foreground"
+                          : "text-foreground hover:bg-secondary",
                       )}
                     >
-                      <Icon className="size-5 text-[#1B6670]" aria-hidden />
+                      <Icon className="size-5 text-accent-soft-foreground" aria-hidden />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -441,7 +433,7 @@ export function AdminShell({
               </div>
             );
           })}
-          <hr className="my-2 border-[#D4E6E8]" />
+          <hr className="my-2 border-border" />
           <form action={signOutAction}>
             <button
               type="submit"

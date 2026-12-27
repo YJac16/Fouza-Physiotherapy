@@ -137,6 +137,21 @@ export async function savePracticeSettingsAction(
     return { success: "Public opening hours saved" };
   }
 
+  if (section === "booking_access") {
+    const onlineBookingEnabled = formData.get("onlineBookingEnabled") === "true";
+    const newPatientBookingEnabled = formData.get("newPatientBookingEnabled") === "true";
+    const entries: Array<[string, unknown]> = [
+      ["booking.online_enabled", onlineBookingEnabled ? "true" : "false"],
+      ["booking.new_patient_online_enabled", newPatientBookingEnabled ? "true" : "false"],
+    ];
+    const error = await saveKeys(entries);
+    if (error) return { error };
+    await recordSettingsAudit(profile.id, "booking_access", entries.map(([k]) => k));
+    revalidatePath("/admin/settings");
+    revalidatePath("/book");
+    return { success: "Booking switches saved" };
+  }
+
   if (section === "notifications") {
     const remindersEnabled = formData.get("remindersEnabled") === "true";
     const confirmationsEnabled = formData.get("confirmationsEnabled") === "true";

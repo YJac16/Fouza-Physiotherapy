@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   type SettingsActionState,
   savePracticeSettingsAction,
@@ -14,6 +16,48 @@ import {
 import type { OpeningHourRow } from "@/lib/site/resolved-config";
 
 const initialState: SettingsActionState = {};
+
+function SettingSwitch({
+  name,
+  label,
+  description,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  valueWhenChecked = "true",
+  valueWhenUnchecked = "false",
+}: {
+  name: string;
+  label: string;
+  description?: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  /** Value submitted when the switch is on. */
+  valueWhenChecked?: string;
+  valueWhenUnchecked?: string;
+}) {
+  const [internal, setInternal] = React.useState(Boolean(defaultChecked));
+  const on = checked ?? internal;
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-secondary/30 px-3 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+      </div>
+      <input type="hidden" name={name} value={on ? valueWhenChecked : valueWhenUnchecked} />
+      <Switch
+        checked={on}
+        onCheckedChange={(next) => {
+          if (checked === undefined) setInternal(next);
+          onCheckedChange?.(next);
+        }}
+        aria-label={label}
+      />
+    </div>
+  );
+}
+
 
 export interface ExtendedSettingsDefaults {
   practiceNumber: string;
@@ -36,6 +80,8 @@ export interface ExtendedSettingsDefaults {
   facebookUrl: string;
   googleReviewUrl: string;
   cancellationNotice: string;
+  onlineBookingEnabled: boolean;
+  newPatientBookingEnabled: boolean;
 }
 
 export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettingsDefaults }) {
@@ -64,6 +110,10 @@ export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettings
     initialState,
   );
 
+  const [bookingAccessState, bookingAccessAction, bookingAccessPending] = useActionState(
+    savePracticeSettingsAction,
+    initialState,
+  );
   const [notVat, setNotVat] = useState(defaults.notVatRegistered);
 
   return (
@@ -101,17 +151,15 @@ export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettings
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="notVatRegistered"
-                value="true"
-                checked={notVat}
-                onChange={(e) => setNotVat(e.target.checked)}
-                className="size-4 rounded border-input"
-              />
-              <span>Not VAT registered (shows &ldquo;Not VAT registered&rdquo; on invoices)</span>
-            </label>
+            <SettingSwitch
+              name="notVatRegistered"
+              label="VAT registered"
+              description="Turn off if the practice is not VAT registered. Invoices then show “Not VAT registered”."
+              checked={!notVat}
+              onCheckedChange={(registered) => setNotVat(!registered)}
+              valueWhenChecked="false"
+              valueWhenUnchecked="true"
+            />
 
             {!notVat ? (
               <div className="space-y-2">
@@ -133,6 +181,39 @@ export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettings
             ) : null}
             <Button type="submit" loading={invoiceIdPending}>
               Save invoice numbers
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-h5">Online booking switches</CardTitle>
+          <CardDescription>
+            Turn public online booking on or off, and choose whether new patients can book online.
+            Existing appointments are not changed.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={bookingAccessAction} className="max-w-xl space-y-3">
+            <input type="hidden" name="section" value="booking_access" />
+            <SettingSwitch
+              name="onlineBookingEnabled"
+              label="Online booking"
+              description="When off, /book shows WhatsApp, phone and email instead of the booking wizard."
+              defaultChecked={defaults.onlineBookingEnabled}
+            />
+            <SettingSwitch
+              name="newPatientBookingEnabled"
+              label="New-patient online booking"
+              description="When off, guests and unverified patients are asked to contact the practice instead of booking online."
+              defaultChecked={defaults.newPatientBookingEnabled}
+            />
+            {bookingAccessState.error ? <FormMessage tone="error">{bookingAccessState.error}</FormMessage> : null}
+            {bookingAccessState.success ? <FormMessage tone="success">{bookingAccessState.success}</FormMessage> : null}
+            <Button type="submit" loading={bookingAccessPending}>
+              Save booking switches
             </Button>
           </form>
         </CardContent>
@@ -298,6 +379,21 @@ export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettings
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-h5">Practice closures &amp; SA public holidays</CardTitle>
+          <CardDescription>
+            Close the whole practice for a date, including South African public holidays. This lives
+            with Availability so booking slots stay in one place.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <a href="/admin/availability">Open practice-wide closure shortcut</a>
+          </Button>
+        </CardContent>
+      </Card>
+
       {/* P1 #6: Reminder & confirmation email toggles + timing */}
       <Card>
         <CardHeader>
@@ -309,37 +405,19 @@ export function ExtendedSettingsForms({ defaults }: { defaults: ExtendedSettings
         <CardContent>
           <form action={notifAction} className="space-y-4 max-w-xl">
             <input type="hidden" name="section" value="notifications" />
-            <label className="flex items-start gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                name="confirmationsEnabled"
-                value="true"
-                defaultChecked={defaults.confirmationsEnabled}
-                className="mt-0.5 size-4 rounded border-input"
-              />
-              <span>
-                <strong>Send patient booking confirmation emails</strong>
-                <span className="block text-xs text-muted-foreground">
-                  Emails patients automatically when an appointment is booked.
-                </span>
-              </span>
-            </label>
+            <SettingSwitch
+              name="confirmationsEnabled"
+              label="Booking confirmation emails"
+              description="Emails patients automatically when an appointment is booked."
+              defaultChecked={defaults.confirmationsEnabled}
+            />
 
-            <label className="flex items-start gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                name="remindersEnabled"
-                value="true"
-                defaultChecked={defaults.remindersEnabled}
-                className="mt-0.5 size-4 rounded border-input"
-              />
-              <span>
-                <strong>Send daily appointment reminder emails</strong>
-                <span className="block text-xs text-muted-foreground">
-                  Daily cron emails patients &amp; practitioners ahead of upcoming sessions.
-                </span>
-              </span>
-            </label>
+            <SettingSwitch
+              name="remindersEnabled"
+              label="Appointment reminder emails"
+              description="Daily reminder emails to patients and practitioners ahead of upcoming sessions."
+              defaultChecked={defaults.remindersEnabled}
+            />
 
             <div className="space-y-2 max-w-xs">
               <Label htmlFor="reminderHoursBefore">Reminder window (hours before visit)</Label>
